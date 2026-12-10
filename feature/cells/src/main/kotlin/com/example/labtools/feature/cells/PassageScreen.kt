@@ -9,7 +9,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.labtools.core.ui.FieldLabel
+import androidx.compose.ui.platform.testTag
+import com.example.labtools.core.ui.OutlineButton
+import com.example.labtools.core.ui.PrimaryButton
 import com.example.labtools.core.ui.ProtocolCard
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.ResultTable
 import com.example.labtools.core.ui.Segmented
 import com.example.labtools.core.ui.SciNumberField
@@ -20,15 +25,27 @@ import com.example.labtools.data.VesselDao
 
 /** Entry point for the app shell: the passage planner (forward and backward). */
 @Composable
-fun PassageRoute(vesselDao: VesselDao, cellLineDao: CellLineDao, modifier: Modifier = Modifier) {
+fun PassageRoute(
+    vesselDao: VesselDao,
+    cellLineDao: CellLineDao,
+    modifier: Modifier = Modifier,
+    /** "Use N0 in Seeding": called with N0 as cells per vessel. Null hides the button. */
+    onUseInSeeding: ((n0CellsPerVessel: Double) -> Unit)? = null,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val vm: PassageViewModel = viewModel(
         factory = viewModelFactory { initializer { PassageViewModel(vesselDao, cellLineDao) } },
     )
-    PassageScreen(vm, modifier)
+    PassageScreen(vm, modifier, onUseInSeeding, onSaveToLog)
 }
 
 @Composable
-fun PassageScreen(vm: PassageViewModel, modifier: Modifier = Modifier) {
+fun PassageScreen(
+    vm: PassageViewModel,
+    modifier: Modifier = Modifier,
+    onUseInSeeding: ((n0CellsPerVessel: Double) -> Unit)? = null,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val state by vm.state.collectAsState()
     val f = state.form
     val e = state.errors
@@ -134,6 +151,34 @@ fun PassageScreen(vm: PassageViewModel, modifier: Modifier = Modifier) {
             )
             WarningCard(o.warnings)
             ProtocolCard(o.steps)
+            val n0 = o.n0
+            if (onUseInSeeding != null && n0 != null) {
+                PrimaryButton(
+                    text = "Use N0 in Seeding",
+                    onClick = { onUseInSeeding(n0) },
+                    modifier = Modifier.testTag("useInSeeding"),
+                )
+            }
+            if (onSaveToLog != null) {
+                OutlineButton(
+                    text = "Save to log",
+                    onClick = {
+                        onSaveToLog(
+                            "Passage planner",
+                            logInputsJson(
+                                "mode" to f.mode.label,
+                                "areaCm2" to f.area,
+                                "doublingTimeH" to f.doublingTimeH,
+                                "lagH" to f.lagH,
+                                "hours" to f.hours,
+                                "n0" to o.n0,
+                            ),
+                            protocolPlainText(o.steps, "Passage planner"),
+                        )
+                    },
+                    modifier = Modifier.testTag("saveToLog"),
+                )
+            }
         }
     }
 }

@@ -39,6 +39,7 @@ import com.example.labtools.calc.protein.SampleConcentration
 import com.example.labtools.calc.protein.WellResult
 import com.example.labtools.core.ui.KickerRow
 import com.example.labtools.core.ui.OutlineButton
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.PlateGrid
 import com.example.labtools.core.ui.PlateLegend
 import com.example.labtools.core.ui.PlateMap
@@ -72,6 +73,7 @@ fun ProteinAssayRoute(
     viewModel: ProteinViewModel,
     onSendToLoading: (List<SampleConcentration>) -> Unit,
     modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(AssayTab.SETUP) }
@@ -90,7 +92,7 @@ fun ProteinAssayRoute(
             AssayTab.SETUP -> SetupScreen(state, viewModel)
             AssayTab.PLATE -> PlateScreen(state, viewModel)
             AssayTab.CURVE -> CurveScreen(state)
-            AssayTab.RESULTS -> ResultsScreen(state, viewModel, onSendToLoading)
+            AssayTab.RESULTS -> ResultsScreen(state, viewModel, onSendToLoading, onSaveToLog)
             AssayTab.METHODS -> MethodsScreen(state)
         }
     }
@@ -257,7 +259,12 @@ private fun CurveScreen(state: ProteinUiState) {
 }
 
 @Composable
-private fun ResultsScreen(state: ProteinUiState, vm: ProteinViewModel, onSendToLoading: (List<SampleConcentration>) -> Unit) {
+private fun ResultsScreen(
+    state: ProteinUiState,
+    vm: ProteinViewModel,
+    onSendToLoading: (List<SampleConcentration>) -> Unit,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)?,
+) {
     val a = state.derived.assay
     val settings = state.derived.assayInput.settings
     var runName by rememberSaveable { mutableStateOf("") }
@@ -305,6 +312,28 @@ private fun ResultsScreen(state: ProteinUiState, vm: ProteinViewModel, onSendToL
             keyboardType = KeyboardType.Text,
         )
         OutlineButton("Save run", onClick = { vm.saveRun(runName) }, modifier = Modifier.testTag("saveRun"))
+        if (onSaveToLog != null) {
+            OutlineButton(
+                "Save to log",
+                onClick = {
+                    val f = state.form
+                    onSaveToLog(
+                        "BSA protein assay",
+                        logInputsJson(
+                            "experiment" to f.experimentName,
+                            "csrcUgPerUl" to f.csrcText,
+                            "reagentVolMl" to f.reagentVolText,
+                            "loadVolUl" to f.loadVolText,
+                            "initialVolUl" to f.initialVolText,
+                            "waterAddedUl" to f.waterAddedText,
+                            "samples" to a.samples.joinToString("; ") { "${it.name}=${fmt(it.ugPerUl, 3)} µg/µL" },
+                        ),
+                        a.toCsv(),
+                    )
+                },
+                modifier = Modifier.testTag("saveToLog"),
+            )
+        }
 
         KickerRow("Export")
         val csv = a.toCsv()

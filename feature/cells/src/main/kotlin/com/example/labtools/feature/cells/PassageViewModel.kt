@@ -61,6 +61,8 @@ data class PassageOutcome(
     val tableRows: List<Pair<String, String>>,
     val steps: List<ProtocolStep>,
     val warnings: List<String>,
+    /** N0 in cells per vessel: the starting cells (forward) or the cells to seed now (backward). */
+    val n0: Double? = null,
 )
 
 data class PassageUiState(
@@ -172,6 +174,7 @@ internal fun computePassage(f: PassageForm, vessels: List<VesselEntity>, lines: 
                         ),
                         steps = passageForwardSteps(hours, fc.cells, fc.confluence, area),
                         warnings = fc.warnings,
+                        n0 = n0,
                     )
                 }
             }
@@ -192,6 +195,7 @@ internal fun computePassage(f: PassageForm, vessels: List<VesselEntity>, lines: 
                         tableRows = rows,
                         steps = passageBackwardSteps(plan, hours, target, area),
                         warnings = plan.warnings,
+                        n0 = plan.n0,
                     )
                 }
             }

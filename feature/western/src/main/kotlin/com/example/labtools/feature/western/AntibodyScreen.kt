@@ -38,6 +38,8 @@ import com.example.labtools.core.ui.MinTouch
 import com.example.labtools.core.ui.OutlineButton
 import com.example.labtools.core.ui.PrimaryButton
 import com.example.labtools.core.ui.ProtocolCard
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.QuantityField
 import com.example.labtools.core.ui.QuantityUnits
 import com.example.labtools.core.ui.ResultTable
@@ -68,16 +70,22 @@ fun AntibodyRoute(
     antibodyDao: AntibodyDao,
     settings: SettingsRepository,
     modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
 ) {
     val vm: AntibodyViewModel = viewModel(
         factory = viewModelFactory { initializer { AntibodyViewModel(antibodyDao, settings) } },
     )
     val state by vm.uiState.collectAsState()
-    AntibodyContent(state, vm, modifier)
+    AntibodyContent(state, vm, modifier, onSaveToLog)
 }
 
 @Composable
-internal fun AntibodyContent(state: AntibodyUiState, vm: AntibodyViewModel, modifier: Modifier = Modifier) {
+internal fun AntibodyContent(
+    state: AntibodyUiState,
+    vm: AntibodyViewModel,
+    modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val c = LocalSheet.current
     val ev = state.evaluation
     Column(
@@ -102,7 +110,7 @@ internal fun AntibodyContent(state: AntibodyUiState, vm: AntibodyViewModel, modi
             )
         }
         BlockingSection(state.form, ev.errors, vm)
-        ResultSection(state, ev)
+        ResultSection(state, ev, onSaveToLog)
         SaveSection(state, vm)
         Text(
             "Minimum pipetting volume: ${fixed(state.minPipetteUl, 0)} µL (from Settings).",
@@ -200,7 +208,11 @@ private fun BlockingSection(form: AntibodyForm, errors: Map<String, String>, vm:
 }
 
 @Composable
-private fun ResultSection(state: AntibodyUiState, ev: AntibodyEvaluation) {
+private fun ResultSection(
+    state: AntibodyUiState,
+    ev: AntibodyEvaluation,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)?,
+) {
     val plan = ev.plan ?: return
     val input = ev.input ?: return
     val pre = plan.intermediate != null
@@ -229,6 +241,29 @@ private fun ResultSection(state: AntibodyUiState, ev: AntibodyEvaluation) {
                     title = "Option B: raise the total to ${millilitres(r.totalMl)}",
                 )
             }
+        }
+        if (onSaveToLog != null) {
+            val steps = if (!pre) directProtocol(plan, input) else preDiluteProtocol(plan, input)
+            val f = state.form
+            OutlineButton(
+                "Save to log", {
+                    onSaveToLog(
+                        "Antibody dilution",
+                        logInputsJson(
+                            "antibody" to state.draft.name,
+                            "kind" to f.kind.name,
+                            "ratio" to f.ratio,
+                            "stock" to "${f.stock.text} ${f.stock.unit}",
+                            "target" to "${f.target.text} ${f.target.unit}",
+                            "membranes" to f.membranes,
+                            "volume" to "${f.volume.text} ${f.volume.unit}",
+                            "blockingPct" to f.blockingPct,
+                        ),
+                        protocolPlainText(steps, "Antibody dilution"),
+                    )
+                },
+                Modifier.fillMaxWidth().testTag("saveToLog"),
+            )
         }
     }
 }

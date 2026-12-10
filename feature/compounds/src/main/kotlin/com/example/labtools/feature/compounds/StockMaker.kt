@@ -32,6 +32,12 @@ import com.example.labtools.calc.compounds.validateStock
 import com.example.labtools.core.ui.KickerRow
 import com.example.labtools.core.ui.LocalSheet
 import com.example.labtools.core.ui.ProtocolCard
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.platform.testTag
+import com.example.labtools.core.ui.OutlineButton
+import com.example.labtools.core.ui.PrimaryButton
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.ProtocolStep
 import com.example.labtools.core.ui.QuantityEntry
 import com.example.labtools.core.ui.QuantityField
@@ -175,14 +181,26 @@ class StockMakerViewModel(private val compoundDao: CompoundDao) : ViewModel() {
 
 /** Stock maker screen. Pass the app's [CompoundDao]. */
 @Composable
-fun StockMakerRoute(compoundDao: CompoundDao, modifier: Modifier = Modifier) {
+fun StockMakerRoute(
+    compoundDao: CompoundDao,
+    modifier: Modifier = Modifier,
+    /** "Use in Working dilution": called with the compound id (if any) and the stock concentration in mM. */
+    onUseInWorkingDilution: ((compoundId: Long?, stockConcMm: Double) -> Unit)? = null,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val vm: StockMakerViewModel = viewModel(factory = viewModelFactory { initializer { StockMakerViewModel(compoundDao) } })
     val state by vm.state.collectAsState()
-    StockMakerContent(state, vm, modifier)
+    StockMakerContent(state, vm, modifier, onUseInWorkingDilution, onSaveToLog)
 }
 
 @Composable
-private fun StockMakerContent(state: StockUiState, vm: StockMakerViewModel, modifier: Modifier) {
+private fun StockMakerContent(
+    state: StockUiState,
+    vm: StockMakerViewModel,
+    modifier: Modifier,
+    onUseInWorkingDilution: ((compoundId: Long?, stockConcMm: Double) -> Unit)?,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)?,
+) {
     val c = LocalSheet.current
     val f = state.form
     Column(
@@ -259,6 +277,34 @@ private fun StockMakerContent(state: StockUiState, vm: StockMakerViewModel, modi
         WarningCard(state.warnings)
         if (state.protocol.isNotEmpty()) {
             ProtocolCard(state.protocol, title = "Stock solution")
+        }
+        val r = state.result
+        if (r != null && onUseInWorkingDilution != null) {
+            PrimaryButton(
+                "Use in Working dilution",
+                { onUseInWorkingDilution(f.compoundId, r.concMm) },
+                Modifier.fillMaxWidth().testTag("useInWorkingDilution")
+            )
+        }
+        if (r != null && onSaveToLog != null && state.protocol.isNotEmpty()) {
+            OutlineButton(
+                "Save to log",
+                {
+                    onSaveToLog(
+                        "Stock maker",
+                        logInputsJson(
+                            "compound" to state.compoundName,
+                            "mwGPerMol" to f.mwText,
+                            "purityPct" to f.purityText,
+                            "massMg" to r.massMg,
+                            "volumeMl" to r.volumeMl,
+                            "concMm" to r.concMm,
+                        ),
+                        protocolPlainText(state.protocol, "Stock solution")
+                    )
+                },
+                Modifier.fillMaxWidth().testTag("saveToLog")
+            )
         }
     }
 }

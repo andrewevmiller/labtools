@@ -36,7 +36,10 @@ fun ResultsScreen(
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onSavePreset: () -> Unit,
-    showLabel: Boolean = true
+    showLabel: Boolean = true,
+    /** Shell hooks. A null hides the button. */
+    onUseInSeeding: (() -> Unit)? = null,
+    onSaveToLog: (() -> Unit)? = null
 ) {
     val c = LocalSheet.current
     val (input, plan, opts) = result
@@ -120,6 +123,17 @@ fun ResultsScreen(
                 PrimaryButton("Copy", onCopy, Modifier.weight(1f).testTag("copy"))
                 OutlineButton("Share", onShare, Modifier.weight(1f).testTag("share"))
                 OutlineButton("Preset", onSavePreset, Modifier.weight(1f).testTag("savePreset"))
+            }
+
+            if (onUseInSeeding != null || onSaveToLog != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (onUseInSeeding != null) {
+                        OutlineButton("Use in Seeding", onUseInSeeding, Modifier.weight(1f).testTag("useInSeeding"))
+                    }
+                    if (onSaveToLog != null) {
+                        OutlineButton("Save to log", onSaveToLog, Modifier.weight(1f).testTag("saveToLog"))
+                    }
+                }
             }
 
             Placemat(Modifier.fillMaxWidth().height(72.dp), seed = 3)

@@ -36,6 +36,8 @@ import com.example.labtools.core.ui.MinTouch
 import com.example.labtools.core.ui.OutlineButton
 import com.example.labtools.core.ui.PrimaryButton
 import com.example.labtools.core.ui.ProtocolCard
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.QuantityField
 import com.example.labtools.core.ui.QuantityUnits
 import com.example.labtools.core.ui.ResultTable
@@ -66,16 +68,22 @@ private val FinalVolUnits = QuantityUnits.volume(listOf(VolumeUnit.ML, VolumeUni
 fun BufferRoute(
     recipeDao: BufferRecipeDao,
     modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
 ) {
     val vm: BufferViewModel = viewModel(
         factory = viewModelFactory { initializer { BufferViewModel(recipeDao) } },
     )
     val state by vm.uiState.collectAsState()
-    BufferContent(state, vm, modifier)
+    BufferContent(state, vm, modifier, onSaveToLog)
 }
 
 @Composable
-internal fun BufferContent(state: BufferUiState, vm: BufferViewModel, modifier: Modifier = Modifier) {
+internal fun BufferContent(
+    state: BufferUiState,
+    vm: BufferViewModel,
+    modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val c = LocalSheet.current
     val ev = state.evaluation
     val editor = state.editor
@@ -114,10 +122,25 @@ internal fun BufferContent(state: BufferUiState, vm: BufferViewModel, modifier: 
                     add(listOf(TableCell("Water"), TableCell(recipeMillilitres(scaled.waterMl))))
                 },
             )
-            ProtocolCard(
-                bufferProtocol(scaled, ev.concentration ?: 1.0),
-                title = "${editor.name.ifBlank { "Buffer" }}: ${recipeMillilitres(scaled.finalVolMl)}",
-            )
+            val steps = bufferProtocol(scaled, ev.concentration ?: 1.0)
+            val title = "${editor.name.ifBlank { "Buffer" }}: ${recipeMillilitres(scaled.finalVolMl)}"
+            ProtocolCard(steps, title = title)
+            if (onSaveToLog != null) {
+                OutlineButton(
+                    "Save to log", {
+                        onSaveToLog(
+                            "Buffer scaler",
+                            logInputsJson(
+                                "recipe" to editor.name,
+                                "finalVolume" to "${editor.finalVol.text} ${editor.finalVol.unit}",
+                                "concentrationX" to editor.concText,
+                            ),
+                            protocolPlainText(steps, title),
+                        )
+                    },
+                    Modifier.fillMaxWidth().testTag("saveToLog"),
+                )
+            }
         }
         editor.message?.let { Text(it, style = SheetType.caption, color = c.ink, modifier = Modifier.testTag("message")) }
     }

@@ -51,6 +51,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    testOptions { unitTests.isIncludeAndroidResources = true }
+}
+
+// Unit tests (Robolectric) run on the debug variant only: the Compose test
+// manifest is a debug-only dependency.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { it.enableUnitTest = false }
 }
 
 kotlin {
@@ -59,6 +66,13 @@ kotlin {
 
 dependencies {
     implementation(project(":calc"))
+    implementation(project(":core:ui"))
+    implementation(project(":data"))
+    implementation(libs.androidx.room.runtime)
+    implementation(project(":feature:cells"))
+    implementation(project(":feature:compounds"))
+    implementation(project(":feature:protein"))
+    implementation(project(":feature:western"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -75,6 +89,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.junit)

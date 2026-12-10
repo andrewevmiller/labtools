@@ -93,9 +93,25 @@ class SeedingViewModel(
     private val vesselDao: VesselDao,
     private val cellLineDao: CellLineDao,
     private val settingsRepository: SettingsRepository,
+    /** Optional prefill from another tool (the app's ResultHandoff). Cs in cells/mL. */
+    initialStockConc: Double? = null,
+    /** Viability as a percent (92 = 92 %). */
+    initialViabilityPct: Double? = null,
+    /** Cells per well (or per vessel, with one well), from the passage planner. */
+    initialCellsPerWell: Double? = null,
 ) : ViewModel() {
 
-    private val form = MutableStateFlow(SeedingForm())
+    private val form = MutableStateFlow(
+        run {
+            var f = SeedingForm()
+            if (initialStockConc != null) f = f.copy(stockConc = sciEntryOf(initialStockConc))
+            if (initialViabilityPct != null) f = f.copy(viability = plainNumber(initialViabilityPct))
+            if (initialCellsPerWell != null) {
+                f = f.copy(modeKind = SeedingModeKind.PER_WELL, amount = sciEntryOf(initialCellsPerWell), nWells = "1")
+            }
+            f
+        },
+    )
     private val vessels = MutableStateFlow<List<VesselEntity>>(emptyList())
     private val cellLines = MutableStateFlow<List<CellLineEntity>>(emptyList())
     private val settings = MutableStateFlow(Settings())

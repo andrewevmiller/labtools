@@ -1,8 +1,21 @@
-# LabTools: Cell Aliquot Calculator
+# LabTools
 
-A lab calculator. You enter a cell suspension's concentration and volume, plus a target concentration and an aliquot volume. It tells you how much stock and diluent to mix, how many aliquots you can make, or how to spin the stock down if it is too dilute.
+An Android app of lab calculators, with an iPhone app for the first one, the cell aliquot calculator.
 
-- **Kotlin + Jetpack Compose + Material 3**, single activity, one `ViewModel` exposing a `StateFlow`.
+| Group | Tools |
+|---|---|
+| Cells | Seeding, Split, Passage planner, Doubling time |
+| Compounds | Stock maker, Working dilution (C1V1), Compound library |
+| Protein & Western | BSA protein assay, Loading, Antibody dilution, Buffer scaler |
+| Utilities | Cell aliquot calculator |
+
+The home screen is a grid of these tools. Star a tool and it moves to the top, in a Favourites section. Results can feed other tools: the aliquot calculator and the passage planner send their numbers to Seeding, the stock maker sends its concentration (and the compound) to Working dilution, and the BSA assay sends its samples to Loading. Every tool has **Save to log**; the log screen lists entries newest first and exports them as CSV or text through the share sheet. **Settings** holds the defaults (minimum pipetting volume, display precision, overage, maximum vehicle, spin-down loss, the heating step).
+
+### Cell aliquot calculator
+
+You enter a cell suspension's concentration and volume, plus a target concentration and an aliquot volume. It tells you how much stock and diluent to mix, how many aliquots you can make, or how to spin the stock down if it is too dilute.
+
+- **Kotlin + Jetpack Compose + Material 3**, single activity. Navigation is a small hand-rolled back stack (`ShellViewModel`), not a library. Each tool has its own `ViewModel` exposing a `StateFlow`.
 - **minSdk 26, targetSdk/compileSdk 36.** Gradle Kotlin DSL with a version catalog (`gradle/libs.versions.toml`).
 - **Look:** the Contact Sheet design system. Grey ground, ink text, red only as a marker, oxblood index chips, contour placemats inside hairline frames, and a large serif label bleeding off the bottom edge. It follows the phone's dark or light setting.
 
@@ -11,7 +24,11 @@ A lab calculator. You enter a cell suspension's concentration and volume, plus a
 | Module | What it is |
 |---|---|
 | `calc/` | Shared Kotlin Multiplatform code used by both apps: all the math (`AliquotCalculator.kt`), parsing and display formatting (`Format.kt`), and protocol text (`Protocol.kt`). It has no Android or iOS dependencies, and its JUnit tests include every acceptance test in the spec. |
-| `app/` | The Android app: `AliquotViewModel`, the Compose screens (`ui/`), and DataStore settings and presets (`data/`). |
+| `calc/common`, `calc/cells`, `calc/compounds`, `calc/protein`, `calc/western` | The calculation modules for the other tools. Kotlin Multiplatform, no Android. `calc/protein` is a port of the BSA workbook. |
+| `core/ui/` | Shared Compose components and the theme (`LabToolsTheme`). |
+| `data/` | Room database (libraries, assay runs, experiment log), DataStore global settings, log export. |
+| `feature/cells`, `feature/compounds`, `feature/protein`, `feature/western` | The tool screens and their `ViewModel`s. |
+| `app/` | The Android app. `shell/` is the home grid, navigation, handoffs (`ResultHandoff`), settings and log screens. The aliquot calculator's own screens, `AliquotViewModel` and DataStore settings and presets stay in `ui/`, `data/` and the top package. |
 | `ios/` | The iPhone app in SwiftUI. It calls the shared `calc` code through the `AliquotCalc` framework. |
 
 ## Build
@@ -22,13 +39,21 @@ You need JDK 17 or newer and the Android SDK with platform 36. Android Studio in
 ./gradlew assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The app's name on the phone is "LabTools"; its application id is still `com.example.cellaliquot`, so a new build installs over the old aliquot app and keeps its presets.
 
-Run the unit tests (calculation plus preset storage):
+Build everything (all modules, lint and unit tests, plus the iOS framework when Xcode is installed) and compile the instrumented tests:
+
+```bash
+./gradlew build :app:compileDebugAndroidTestKotlin
+```
+
+Run the unit tests. The app and feature tests use Robolectric, so they need no emulator:
 
 ```bash
 ./gradlew test
 ```
+
+`local.properties` must point at the Android SDK (`sdk.dir=/path/to/Android/sdk`); Android Studio writes it. Git ignores it.
 
 Run the Compose UI tests. You need an emulator running or a phone connected over USB with USB debugging turned on:
 
@@ -36,10 +61,10 @@ Run the Compose UI tests. You need an emulator running or a phone connected over
 ./gradlew connectedAndroidTest
 ```
 
-To build and test only the calculation module on a machine without the Android SDK:
+To build and test only the calculation modules on a machine without the Android SDK:
 
 ```bash
-INCLUDE_APP=false ./gradlew :calc:jvmTest
+INCLUDE_APP=false ./gradlew jvmTest
 ```
 
 ## Sideload the debug APK onto a phone
@@ -124,7 +149,7 @@ TEST_PLAN.md lists every test and what it covers. MAC_SESSION.md sets up a Claud
 
 Reports and the APK are under each run's **Artifacts**.
 
-## Where the rules live
+## Where the rules live (aliquot calculator)
 
 - **Cases:** Dilute, Split only (stock within ±2 % of the target), Concentrate, and Insufficient. `planAliquots()` in `calc/.../AliquotCalculator.kt` holds all four, each commented with its formula.
 - **Rounding:** nothing is rounded except for display. `floor()` adds a 1e-9 guard so 23.999999999 still counts as 24.
@@ -133,4 +158,4 @@ Reports and the APK are under each run's **Artifacts**.
 
 ## Not in v1
 
-Out of scope, per the spec: cloud sync, accounts, counter image analysis and multi-stock pooling. The optional Room history is not built either; presets and settings are stored in DataStore.
+Out of scope, per the spec: cloud sync, accounts, counter image analysis and multi-stock pooling. The aliquot calculator keeps its own settings and presets in DataStore, separate from the global LabTools settings. The iPhone app still has the aliquot calculator only.

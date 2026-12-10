@@ -17,6 +17,8 @@ import com.example.labtools.calc.common.VolumeUnit
 import com.example.labtools.core.ui.FieldLabel
 import com.example.labtools.core.ui.OutlineButton
 import com.example.labtools.core.ui.ProtocolCard
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.QuantityField
 import com.example.labtools.core.ui.QuantityUnits
 import com.example.labtools.core.ui.ResultTable
@@ -38,17 +40,31 @@ fun SeedingRoute(
     cellLineDao: CellLineDao,
     settingsRepository: SettingsRepository,
     modifier: Modifier = Modifier,
+    /** Prefills from another tool: Cs (cells/mL), viability (%), cells per well. */
+    initialStockConc: Double? = null,
+    initialViabilityPct: Double? = null,
+    initialCellsPerWell: Double? = null,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
 ) {
     val vm: SeedingViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { SeedingViewModel(vesselDao, cellLineDao, settingsRepository) }
+            initializer {
+                SeedingViewModel(
+                    vesselDao, cellLineDao, settingsRepository,
+                    initialStockConc, initialViabilityPct, initialCellsPerWell,
+                )
+            }
         },
     )
-    SeedingScreen(vm, modifier)
+    SeedingScreen(vm, modifier, onSaveToLog)
 }
 
 @Composable
-fun SeedingScreen(vm: SeedingViewModel, modifier: Modifier = Modifier) {
+fun SeedingScreen(
+    vm: SeedingViewModel,
+    modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val state by vm.state.collectAsState()
     val f = state.form
     val e = state.errors
@@ -181,6 +197,28 @@ fun SeedingScreen(vm: SeedingViewModel, modifier: Modifier = Modifier) {
             }
             WarningCard(outcome.warnings)
             ProtocolCard(outcome.steps)
+            if (onSaveToLog != null) {
+                OutlineButton(
+                    text = "Save to log",
+                    onClick = {
+                        onSaveToLog(
+                            "Seeding",
+                            logInputsJson(
+                                "vessel" to state.selectedVesselLabel,
+                                "wells" to f.nWells,
+                                "mode" to f.modeKind.label,
+                                "amount" to if (f.seriesEnabled) null else "${f.amount.mantissa}e${f.amount.exponent}",
+                                "workingVolume" to "${f.workingVol.text} ${f.workingVol.unit}",
+                                "stockConcCellsPerMl" to "${f.stockConc.mantissa}e${f.stockConc.exponent}",
+                                "viabilityPct" to f.viability,
+                                "overagePct" to f.overage,
+                            ),
+                            protocolPlainText(outcome.steps, "Seeding"),
+                        )
+                    },
+                    modifier = Modifier.testTag("saveToLog"),
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
     }

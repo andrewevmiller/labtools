@@ -32,6 +32,12 @@ import com.example.labtools.calc.compounds.validateC1V1
 import com.example.labtools.core.ui.KickerRow
 import com.example.labtools.core.ui.LocalSheet
 import com.example.labtools.core.ui.ProtocolCard
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.platform.testTag
+import com.example.labtools.core.ui.OutlineButton
+import com.example.labtools.core.ui.PrimaryButton
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.ProtocolStep
 import com.example.labtools.core.ui.QUANTITY_PARSE_ERROR
 import com.example.labtools.core.ui.QuantityEntry
@@ -91,15 +97,34 @@ data class WorkingDilutionUiState(
  */
 class WorkingDilutionViewModel(
     private val compoundDao: CompoundDao,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    /** Optional prefill from the Stock maker: the compound and the stock concentration in mM. */
+    private val initialCompoundId: Long? = null,
+    initialStockConcMm: Double? = null
 ) : ViewModel() {
-    private val _state = MutableStateFlow(WorkingDilutionUiState())
+    private var fillMwFromCompound = initialCompoundId != null
+    private val _state = MutableStateFlow(
+        WorkingDilutionUiState(
+            form = C1V1Form(
+                compoundId = initialCompoundId,
+                c1 = if (initialStockConcMm != null) QuantityEntry(plainNumber(initialStockConcMm), ConcUnit.MM)
+                else QuantityEntry("", ConcUnit.MM)
+            )
+        )
+    )
     val state: StateFlow<WorkingDilutionUiState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
             compoundDao.observeAll().collect { list ->
-                _state.update { recompute(it.copy(compounds = list)) }
+                _state.update { st ->
+                    val prefill = list.firstOrNull { it.id == initialCompoundId }
+                    val form = if (fillMwFromCompound && prefill != null) {
+                        fillMwFromCompound = false
+                        st.form.copy(mwText = plainNumber(prefill.mwGPerMol))
+                    } else st.form
+                    recompute(st.copy(compounds = list, form = form))
+                }
             }
         }
         viewModelScope.launch {
@@ -179,17 +204,27 @@ class WorkingDilutionViewModel(
 fun WorkingDilutionRoute(
     compoundDao: CompoundDao,
     settings: SettingsRepository,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialCompoundId: Long? = null,
+    initialStockConcMm: Double? = null,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null
 ) {
     val vm: WorkingDilutionViewModel = viewModel(
-        factory = viewModelFactory { initializer { WorkingDilutionViewModel(compoundDao, settings) } }
+        factory = viewModelFactory {
+            initializer { WorkingDilutionViewModel(compoundDao, settings, initialCompoundId, initialStockConcMm) }
+        }
     )
     val state by vm.state.collectAsState()
-    WorkingDilutionContent(state, vm, modifier)
+    WorkingDilutionContent(state, vm, modifier, onSaveToLog)
 }
 
 @Composable
-private fun WorkingDilutionContent(state: WorkingDilutionUiState, vm: WorkingDilutionViewModel, modifier: Modifier) {
+private fun WorkingDilutionContent(
+    state: WorkingDilutionUiState,
+    vm: WorkingDilutionViewModel,
+    modifier: Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)?
+) {
     val c = LocalSheet.current
     val f = state.form
     val mwForUnits = parseDecimal(f.mwText)
@@ -275,6 +310,28 @@ private fun WorkingDilutionContent(state: WorkingDilutionUiState, vm: WorkingDil
         state.result?.let { WarningCard(it.warnings) }
         if (state.protocol.isNotEmpty()) {
             ProtocolCard(state.protocol, title = "Working dilution")
+        }
+        if (state.result != null && onSaveToLog != null && state.protocol.isNotEmpty()) {
+            OutlineButton(
+                "Save to log",
+                {
+                    val r = state.result
+                    onSaveToLog(
+                        "Working dilution",
+                        logInputsJson(
+                            "solveFor" to f.solveFor.label,
+                            "c1" to "${f.c1.text} ${f.c1.unit}",
+                            "v1" to "${f.v1.text} ${f.v1.unit}",
+                            "c2" to "${f.c2.text} ${f.c2.unit}",
+                            "v2" to "${f.v2.text} ${f.v2.unit}",
+                            "v1Ul" to r.v1Ul,
+                            "v2Ul" to r.v2Ul
+                        ),
+                        protocolPlainText(state.protocol, "Working dilution")
+                    )
+                },
+                Modifier.fillMaxWidth().testTag("saveToLog")
+            )
         }
     }
 }
