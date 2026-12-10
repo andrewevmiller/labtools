@@ -25,7 +25,7 @@
 | calc/cells tests | T-cells | todo | | |
 | calc/compounds tests | T-compounds | todo | | |
 | calc/protein golden tests | T-protein | todo | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
-| calc/western tests | T-western | todo | | |
+| calc/western tests | T-western | merged (red: 68 tests) | | |
 | calc/cells implementation | I-cells | todo | I-common green | |
 | calc/compounds implementation | I-compounds | todo | I-common green | |
 | calc/protein implementation | I-protein | todo | I-common green | |
