@@ -1,6 +1,6 @@
 # Status board
 
-**Phase:** 1a (calc tests against the stubs). Gate 0 passed on 2026-12-10.
+**Phase:** 1b (implementations). Gate 0 passed on 2026-12-10; calc/common is green.
 
 **States:** todo · red (tests written, failing) · green (tests pass) · review · merged
 
@@ -26,10 +26,10 @@
 | calc/compounds tests | T-compounds | merged (red: 56 tests) | | |
 | calc/protein golden tests | T-protein | todo | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
 | calc/western tests | T-western | merged (red: 68 tests) | | |
-| calc/cells implementation | I-cells | todo | I-common green | |
-| calc/compounds implementation | I-compounds | todo | I-common green | |
-| calc/protein implementation | I-protein | todo | I-common green | |
-| calc/western implementation | I-western | todo | I-common green | |
+| calc/cells implementation | I-cells | in progress | | |
+| calc/compounds implementation | I-compounds | in progress | | |
+| calc/protein implementation | I-protein | todo | T-protein tests | |
+| calc/western implementation | I-western | in progress | | |
 
 ## Phases 2–5
 
