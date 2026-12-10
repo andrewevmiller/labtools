@@ -37,7 +37,7 @@
 
 | Workstream | Owner | State |
 |---|---|---|
-| core/ui kit | UI-kit | in progress |
+| core/ui kit | UI-kit | merged (36 tests; ComponentGallery demo) |
 | data layer | Data | merged (52 tests; schema v1, 8 tables) |
 | feature screens (×5) | F-x | todo |
 | app shell, handoffs, export | Integrator | todo |
