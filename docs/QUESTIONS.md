@@ -4,16 +4,18 @@ Agents append; the lead answers. Until a question is answered, the **Default** c
 
 ## For the user (from the plan §8 and spec §7)
 
+All answered or closed on 2026-12-10. The user settled these when designing the spreadsheet, so **agents must not raise new user-facing questions about them**. Use the recorded answers.
+
 | # | Question | Default until answered | Raised by |
 |---|---|---|---|
-| U1 | Which plate and flask formats do you use? Confirm their areas and working volumes. | Ship the spec §0.5 vessel table, editable, marked "check against your vendor's sheet". | spec §7 |
+| U1 | Which plate and flask formats do you use? Confirm their areas and working volumes. | **Closed (user, 2026-12-10):** settled when the spreadsheet was designed; don't ask again. Ship the spec §0.5 vessel table, editable. | spec §7 |
 | U2 | Default max DMSO: 0.1 %, or higher for some compounds? | **Answered (user, 2026-12-10):** 0.1 % (`Defaults.MAX_VEHICLE` = 0.001). Users can still change it in Settings. | spec §7 |
 | U3 | Hand-cast or precast gels? | **Answered (user, 2026-12-10, corrected):** precast gels. Per spec §7, skip §3.2: there is no gel recipe screen (F-western doesn't build one), and the "Hand-cast gels" setting defaults to off. The tested gel math stays in `calc/western`, unused, so the screen can be added later if you start casting gels. | spec §7 |
-| U4 | Which plate reader, and what does its export look like? | Clipboard paste + CSV import only | spec §7 |
+| U4 | Which plate reader, and what does its export look like? | **Closed (user, 2026-12-10):** settled when the spreadsheet was designed; don't ask again. Clipboard paste of the 8 × 12 block (the workbook's format) plus CSV import. | spec §7 |
 | U5 | Volume per gel for the 0.75 / 1.0 / 1.5 mm mini-gel presets: the spec names the presets but gives no volumes. | **Moot (U3: precast gels).** No gel-volume presets. | lead |
-| U6 | Buffer templates (10× TBS, TBST, running buffer, transfer buffer with/without methanol, RIPA): the spec names them but gives only the W9 (running buffer) and W10 (TBST) compositions. | Seed only those two. The others wait for your lab's recipes. | lead |
+| U6 | Buffer templates (10× TBS, TBST, running buffer, transfer buffer with/without methanol, RIPA): the spec names them but gives only the W9 (running buffer) and W10 (TBST) compositions. | **Closed (user, 2026-12-10):** settled when the spreadsheet was designed; don't ask again. Seed only the W9 running buffer and W10 TBST; users add their own recipes. | lead |
 | U8 | Loading "lowest-concentration sample": the workbook (Loading!B12) takes the minimum of all concentrations, including a sample that reads ≤ 0. The spec uses the quantified sample with the smallest Mmax. They differ only when a sample reads ≤ 0. | **Answered (user, 2026-12-10):** follow the spec. | T-protein |
-| U7 | Gel % suggestion from protein MW (spec §3.2, optional): there's no lookup table in the spec. | Not built in v1. | lead |
+| U7 | Gel % suggestion from protein MW (spec §3.2, optional): there's no lookup table in the spec. | **Closed (user, 2026-12-10):** not needed (precast gels, no gel recipe screen). Not built. | lead |
 
 ## Engineering
 
