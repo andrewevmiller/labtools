@@ -7,7 +7,7 @@ Agents append; the lead answers. Until a question is answered, the **Default** c
 | # | Question | Default until answered | Raised by |
 |---|---|---|---|
 | U1 | Which plate and flask formats do you use? Confirm their areas and working volumes. | Ship the spec §0.5 vessel table, editable, marked "check against your vendor's sheet". | spec §7 |
-| U2 | Default max DMSO: 0.1 %, or higher for some compounds? | 0.1 % (`Defaults.MAX_VEHICLE`) | spec §7 |
+| U2 | Default max DMSO: 0.1 %, or higher for some compounds? | **Answered (user, 2026-12-10):** 0.1 % (`Defaults.MAX_VEHICLE` = 0.001). Users can still change it in Settings. | spec §7 |
 | U3 | Hand-cast or precast gels? | Build §3.2 behind a "Hand-cast gels" setting | spec §7 |
 | U4 | Which plate reader, and what does its export look like? | Clipboard paste + CSV import only | spec §7 |
 | U5 | Volume per gel for the 0.75 / 1.0 / 1.5 mm mini-gel presets: the spec names the presets but gives no volumes. | No presets; the user types the volume per gel. | lead |
