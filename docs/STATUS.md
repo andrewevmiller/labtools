@@ -1,6 +1,8 @@
 # Status board
 
-**Phase:** 1b (implementations). Gate 0 passed on 2026-12-10; calc/common is green.
+**Phase:** 2 (UI kit + data layer). Gate 0 and Gate 1 passed on 2026-12-10.
+
+**Gate 1:** 421/421 calc tests green (aliquot 52, common 94, cells 75, compounds 56, protein 76, western 68). Line coverage 97.4 % overall (Kover; every module ≥ 93.9 %). No TODO in calc/. The lead spot-checked at least 3 tests per module against the spec tables when merging. `./gradlew build` is green.
 
 **States:** todo · red (tests written, failing) · green (tests pass) · review · merged
 
@@ -28,7 +30,7 @@
 | calc/western tests | T-western | merged (red: 68 tests) | | |
 | calc/cells implementation | I-cells | merged (green: 75/75, 98.7 % lines) | Concentrate path computed directly; planAliquots API does not fit (±2 % SplitOnly, overage < 1, spin loss in sufficiency) | |
 | calc/compounds implementation | I-compounds | merged (green: 56/56, 93.9 % lines) | | |
-| calc/protein implementation | I-protein | in progress | | |
+| calc/protein implementation | I-protein | merged (green: 76/76, 99.8 % lines) | Follows the spec, not the workbook, for the lowest-concentration sample (U8/Q27) | |
 | calc/western implementation | I-western | merged (green: 68/68, 97.2 % lines) | | |
 
 ## Phases 2–5
