@@ -27,7 +27,7 @@
 | calc/protein golden tests | T-protein | merged (red: 76 tests) | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
 | calc/western tests | T-western | merged (red: 68 tests) | | |
 | calc/cells implementation | I-cells | in progress | | |
-| calc/compounds implementation | I-compounds | in progress | | |
+| calc/compounds implementation | I-compounds | merged (green: 56/56, 93.9 % lines) | | |
 | calc/protein implementation | I-protein | in progress | | |
 | calc/western implementation | I-western | merged (green: 68/68, 97.2 % lines) | | |
 
