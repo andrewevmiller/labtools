@@ -1,12 +1,17 @@
 package com.example.labtools.calc.protein
 
+import com.example.labtools.calc.common.fixed
+import com.example.labtools.calc.common.parseDecimal
+import com.example.labtools.calc.common.plainNumber
+import kotlin.math.sqrt
+
 /*
  * BSA protein assay: standard curve, sample concentrations, plate checks
  * (module spec §3.0). A port of BSA_Standard_Curve_Calculator_v4.4.xlsx:
  * match it EXACTLY. Never "improve" its formulas.
  *
- * CONTRACT (Phase 0). Only the lead changes these signatures. Bodies marked
- * TODO() are implemented by I-protein; golden tests (spec §3.5 B1–B13) by
+ * CONTRACT (Phase 0). Only the lead changes these signatures. Bodies are
+ * implemented by I-protein; golden tests (spec §3.5 B1–B13) by
  * T-protein. Tolerance 1e-6 relative; status and flag strings exact.
  *
  * Units: BSA volumes µL, mass µg per well, concentrations µg/µL of the
@@ -42,27 +47,52 @@ data class Plate(val wells: List<Well>) {
     }
 
     /** The well named [name] ("A1" … "H12", case-insensitive). */
-    operator fun get(name: String): Well = TODO()
+    operator fun get(name: String): Well = wells[indexOf(name)]
 
     /** A copy with [name]'s well replaced by [transform] of it. */
-    fun update(name: String, transform: (Well) -> Well): Plate = TODO()
+    fun update(name: String, transform: (Well) -> Well): Plate {
+        val i = indexOf(name)
+        return Plate(wells.mapIndexed { j, w -> if (j == i) transform(w) else w })
+    }
 
     /**
      * A copy with every well's OD set from [grid] (8 rows × 12 columns,
      * row A first; null = no reading). Labels and flags are kept.
      */
-    fun withOds(grid: List<List<Double?>>): Plate = TODO()
+    fun withOds(grid: List<List<Double?>>): Plate = Plate(
+        wells.map { w ->
+            val r = PLATE_ROWS.indexOf(w.row)
+            w.copy(od = grid.getOrNull(r)?.getOrNull(w.col - 1))
+        }
+    )
+
+    /** Index of [name] in [wells], found by row and column (not by list position). */
+    private fun indexOf(name: String): Int {
+        val t = name.trim().uppercase()
+        val row = t.firstOrNull()
+        val col = t.drop(1).toIntOrNull()
+        val i = wells.indexOfFirst { it.row == row && it.col == col }
+        require(i >= 0) { "No well named \"$name\" (expected A1 … H12)" }
+        return i
+    }
 
     companion object {
         /** 96 unlabelled wells with no OD. */
-        fun blank(): Plate = TODO()
+        fun blank(): Plate = Plate(PLATE_ROWS.flatMap { r -> PLATE_COLS.map { c -> Well(r, c) } })
 
         /**
          * Spec §3.0 default template: S0–S5 in rows A–C × columns 1–6
          * (S0 in column 1 … S5 in column 6), all included; nothing else
          * labelled, nothing Excluded or Empty, no ODs.
          */
-        fun defaultTemplate(): Plate = TODO()
+        fun defaultTemplate(): Plate = Plate(
+            PLATE_ROWS.flatMap { r ->
+                PLATE_COLS.map { c ->
+                    val label = if (r in "ABC" && c in 1..6) "S${c - 1}" else null
+                    Well(r, c, label = label)
+                }
+            }
+        )
     }
 }
 
@@ -73,7 +103,23 @@ data class Plate(val wells: List<Well>) {
  * Always returns 8 rows of 12 (missing cells are null, extra ones dropped).
  * See docs/QUESTIONS.md Q5 for separator detection.
  */
-fun parsePlateBlock(text: String): List<List<Double?>> = TODO()
+fun parsePlateBlock(text: String): List<List<Double?>> {
+    // Q5: tab if the text contains any tab; otherwise comma if it contains any
+    // comma; otherwise runs of whitespace.
+    val split: (String) -> List<String> = when {
+        '\t' in text -> { line -> line.split('\t') }
+        ',' in text -> { line -> line.split(',') }
+        else -> { line -> line.trim().split(WHITESPACE) }
+    }
+    val lines = text.split("\r\n", "\n", "\r")
+    return List(PLATE_ROWS.size) { r ->
+        val cells = lines.getOrNull(r)?.let(split).orEmpty()
+        // Like 'Plate Map'!B18: TRIM, then VALUE; blank or unparseable = no reading.
+        List(PLATE_COLS.last) { c -> cells.getOrNull(c)?.let { parseDecimal(it) } }
+    }
+}
+
+private val WHITESPACE = Regex("""\s+""")
 
 // ---------------------------------------------------------------------------
 // Inputs
@@ -206,7 +252,8 @@ sealed class WellResult {
      * [text] is for display only.
      */
     data class Value(val ugPerUl: Double) : WellResult() {
-        override val text: String get() = TODO()
+        /** The workbook's number format for this grid (Results!B7:M14, "0.000"; Q9). */
+        override val text: String get() = fixed(ugPerUl, 3)
     }
 }
 
@@ -242,7 +289,7 @@ sealed class AssayStatus {
     }
     /** Text: "READY – R = {R:0.0000}, R² = {R²:0.0000}". */
     data class Ready(val r: Double, val r2: Double) : AssayStatus() {
-        override val text: String get() = TODO()
+        override val text: String get() = "READY – R = ${fixed(r, 4)}, R² = ${fixed(r2, 4)}"
     }
 }
 
@@ -264,11 +311,190 @@ data class AssayResult(
 )
 
 /** Runs the whole assay calculation. Never throws for incomplete data: problems show in [AssayResult.status]. */
-fun analyzeAssay(input: AssayInput): AssayResult = TODO()
+fun analyzeAssay(input: AssayInput): AssayResult {
+    val wells = input.plate.wells
+    val s = input.settings
+    val csrc = s.bsaSourceConcUgPerUl?.takeIf { it.isFinite() }
+
+    // Matching key for a label or name: trimmed, case-insensitive (Q28).
+    // A blank label counts as no label ('Plate Map'!B6 = "").
+    fun key(text: String?): String? = text?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+    fun Well.key(): String? = key(label)
+    fun Well.reading(): Double? = od?.takeIf { it.isFinite() } // ISNUMBER
+    fun Well.usable(): Boolean = !excluded && !empty && reading() != null
+
+    /** AVERAGEIFS over usable wells labelled [k]: (count, mean OD) in A1 … H12 order. */
+    fun usableMean(k: String?): Pair<Int, Double?> {
+        if (k == null) return 0 to null
+        var n = 0
+        var sum = 0.0
+        for (w in wells) {
+            if (w.usable() && w.key() == k) {
+                n++
+                sum += w.reading()!!
+            }
+        }
+        return n to if (n > 0) sum / n else null
+    }
+
+    // Blank ('Standard Curve'!B14, B15).
+    var nEmpty = 0
+    var blankSum = 0.0
+    for (w in wells) {
+        val od = w.reading()
+        if (w.empty && !w.excluded && od != null) {
+            nEmpty++
+            blankSum += od
+        }
+    }
+    val blankOd = if (nEmpty > 0) blankSum / nEmpty else 0.0
+
+    // Standards (Setup!D36:G46, 'Standard Curve'!B26:G36).
+    val standards = input.standards.map { st ->
+        val bsa = st.bsaVolUl?.takeIf { it.isFinite() }
+        val mass = if (bsa != null && csrc != null) csrc * bsa else null
+        val (n, mean) = usableMean(key(st.id))
+        val meanOd = mean?.let { it - blankOd }
+        val totalAdded = bsa?.let { it + (st.waterVolUl?.takeIf { w -> w.isFinite() } ?: 0.0) }
+        val wellVol = totalAdded?.let { it / 1000 + s.reagentVolPerWellMl }
+        val conc = if (mass != null && wellVol != null && wellVol > 0) mass / wellVol else null
+        StandardResult(
+            id = st.id,
+            bsaVolUl = st.bsaVolUl,
+            waterVolUl = st.waterVolUl,
+            massUg = mass,
+            n = n,
+            meanOd = meanOd,
+            used = mass != null && meanOd != null,
+            totalAddedUl = totalAdded,
+            wellVolMl = wellVol,
+            concInWellUgPerMl = conc
+        )
+    }
+    val used = standards.filter { it.used }
+    val fit = fitCurve(used.map { it.massUg!! }, used.map { it.meanOd!! })
+
+    // Sample_DF (Setup!B52).
+    val vinit = s.initialSampleVolUl
+    val df = if (vinit > 0) (vinit + s.waterAddedUl) / vinit else 1.0
+
+    // Samples (Results!A20:G43).
+    val samples = input.samples.map { sample ->
+        val k = key(sample.name)
+        val (n, mean) = usableMean(k)
+        val meanOd = mean?.let { it - blankOd }
+        val ugPerWell = if (meanOd != null && fit.ok) (meanOd - fit.intercept!!) / fit.slope!! else null
+        // Not a number (e.g. Vload = 0, #DIV/0! in Excel) → null, and the flag says "No curve" (Results!F20).
+        val ugPerUl = ugPerWell?.let { it / s.loadVolUl * df }?.takeIf { it.isFinite() }
+        val flag = when {
+            n == 0 -> "No OD readings"
+            ugPerUl == null -> "No curve"
+            ugPerUl < s.flagBelowUgPerUl -> "Below ${plainNumber(s.flagBelowUgPerUl)}"
+            ugPerUl > s.flagAboveUgPerUl -> "Above ${plainNumber(s.flagAboveUgPerUl)}"
+            else -> "OK"
+        }
+        SampleResult(
+            name = sample.name,
+            gel = sample.gel,
+            n = n,
+            meanOd = meanOd,
+            ugPerWell = ugPerWell,
+            ugPerUl = ugPerUl,
+            flag = flag,
+            excludedCount = if (k == null) 0 else wells.count { it.excluded && it.key() == k }
+        )
+    }
+
+    // Per-well grid (Results!B7:M14): first match wins.
+    val standardKeys = input.standards.associateBy({ key(it.id) }, { it.id })
+    val sampleKeys = input.samples.mapNotNull { key(it.name) }.toSet()
+    val grid = LinkedHashMap<String, WellResult>()
+    for (w in wells) {
+        val k = w.key()
+        val od = w.reading()
+        grid[w.name] = when {
+            k == null -> WellResult.Unlabelled
+            w.empty -> WellResult.Empty
+            w.excluded -> WellResult.Excluded
+            k in standardKeys -> WellResult.StandardId(standardKeys.getValue(k))
+            od == null -> WellResult.NoOd
+            !fit.ok -> WellResult.NoCurve
+            else -> WellResult.Value((od - blankOd - fit.intercept!!) / fit.slope!! / s.loadVolUl * df)
+        }
+    }
+
+    // Checks (Setup!B26:B29).
+    val checks = AssayChecks(
+        readings = wells.count { it.reading() != null },
+        standardsUsed = used.size,
+        labelledNoOd = wells.count { it.key() != null && !it.excluded && !it.empty && it.reading() == null },
+        unknownLabels = wells.count {
+            val k = it.key()
+            k != null && !it.empty && k !in standardKeys && k !in sampleKeys
+        }
+    )
+
+    // Status (Setup!B30), first that applies.
+    val status = when {
+        checks.readings == 0 -> AssayStatus.NoReadings
+        csrc == null -> AssayStatus.NoSourceConc
+        !fit.ok -> AssayStatus.NoCurve
+        checks.labelledNoOd > 0 -> AssayStatus.LabelledNoOd(checks.labelledNoOd)
+        checks.unknownLabels > 0 -> AssayStatus.UnknownLabels(checks.unknownLabels)
+        else -> AssayStatus.Ready(fit.r ?: Double.NaN, fit.r2 ?: Double.NaN)
+    }
+
+    return AssayResult(
+        standards = standards,
+        blankOd = blankOd,
+        nEmpty = nEmpty,
+        fit = fit,
+        dilutionFactor = df,
+        samples = samples,
+        wells = grid,
+        checks = checks,
+        status = status
+    )
+}
+
+/**
+ * Excel SLOPE, INTERCEPT and CORREL over the used standards, blank when fewer
+ * than 2 ('Standard Curve'!B7:B13). A #DIV/0! in Excel (all x equal, or all y
+ * equal for CORREL) is null here, as the workbook's IFERROR makes it blank.
+ */
+private fun fitCurve(x: List<Double>, y: List<Double>): CurveFit {
+    val n = x.size
+    if (n < 2) return CurveFit(n, null, null, null, null, false)
+    val xBar = x.sum() / n
+    val yBar = y.sum() / n
+    var sxx = 0.0
+    var syy = 0.0
+    var sxy = 0.0
+    for (i in 0 until n) {
+        val dx = x[i] - xBar
+        val dy = y[i] - yBar
+        sxx += dx * dx
+        syy += dy * dy
+        sxy += dx * dy
+    }
+    val slope = if (sxx != 0.0) (sxy / sxx).takeIf { it.isFinite() } else null
+    val intercept = slope?.let { yBar - it * xBar }?.takeIf { it.isFinite() }
+    val r = if (sxx != 0.0 && syy != 0.0) (sxy / sqrt(sxx * syy)).takeIf { it.isFinite() } else null
+    val ok = slope != null && intercept != null && slope > 0
+    return CurveFit(
+        nUsed = n,
+        slope = slope,
+        intercept = intercept,
+        r = r,
+        r2 = r?.let { it * it },
+        ok = ok
+    )
+}
 
 /**
  * "Send to Loading" (spec §3.0 screen 5, §4.1): one SampleConcentration per
  * sample with a numeric ugPerUl, in sample-list order. Samples without a
  * concentration are left out (docs/QUESTIONS.md Q7).
  */
-fun AssayResult.toSampleConcentrations(): List<SampleConcentration> = TODO()
+fun AssayResult.toSampleConcentrations(): List<SampleConcentration> =
+    samples.mapNotNull { s -> s.ugPerUl?.let { SampleConcentration(s.name, it, s.gel) } }
