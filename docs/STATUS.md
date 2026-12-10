@@ -30,7 +30,7 @@
 | calc/western tests | T-western | merged (red: 68 tests) | | |
 | calc/cells implementation | I-cells | merged (green: 75/75, 98.7 % lines) | Concentrate path computed directly; planAliquots API does not fit (±2 % SplitOnly, overage < 1, spin loss in sufficiency) | |
 | calc/compounds implementation | I-compounds | merged (green: 56/56, 93.9 % lines) | | |
-| calc/protein implementation | I-protein | merged (green: 76/76, 99.8 % lines) | Follows the spec, not the workbook, for the lowest-concentration sample (U8/Q27) | |
+| calc/protein implementation | I-protein | merged (green: 76/76, 99.8 % lines) | Follows the spec, not the workbook, for the lowest-concentration sample (U8: confirmed by the user) | |
 | calc/western implementation | I-western | merged (green: 68/68, 97.2 % lines) | | |
 
 ## Phases 2–5
