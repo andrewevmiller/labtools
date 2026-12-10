@@ -22,7 +22,7 @@
 | calc/aliquot implementation | (existing) | merged | | |
 | calc/common tests | T-common | merged (red: 94 tests) | | |
 | calc/common implementation | I-common | in progress | | |
-| calc/cells tests | T-cells | todo | | |
+| calc/cells tests | T-cells | merged (red: 75 tests) | | |
 | calc/compounds tests | T-compounds | merged (red: 56 tests) | | |
 | calc/protein golden tests | T-protein | todo | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
 | calc/western tests | T-western | merged (red: 68 tests) | | |
