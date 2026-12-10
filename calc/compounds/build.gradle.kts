@@ -8,7 +8,7 @@ plugins {
 // Pure Kotlin, no Android. commonMain may use only the Kotlin standard library
 // (no java.*, no String.format): the iOS targets compile the same code.
 // Local check (no Xcode needed):
-//   ./gradlew :calc:compounds:jvmTest :calc:compoundsompileCommonMainKotlinMetadata
+//   ./gradlew :calc:compounds:jvmTest :calc:compounds:compileCommonMainKotlinMetadata
 kotlin {
     jvm {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }

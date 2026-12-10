@@ -26,7 +26,7 @@
 | calc/compounds tests | T-compounds | merged (red: 56 tests) | | |
 | calc/protein golden tests | T-protein | merged (red: 76 tests) | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
 | calc/western tests | T-western | merged (red: 68 tests) | | |
-| calc/cells implementation | I-cells | in progress | | |
+| calc/cells implementation | I-cells | merged (green: 75/75, 98.7 % lines) | Concentrate path computed directly; planAliquots API does not fit (±2 % SplitOnly, overage < 1, spin loss in sufficiency) | |
 | calc/compounds implementation | I-compounds | merged (green: 56/56, 93.9 % lines) | | |
 | calc/protein implementation | I-protein | in progress | | |
 | calc/western implementation | I-western | merged (green: 68/68, 97.2 % lines) | | |
