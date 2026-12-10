@@ -20,6 +20,12 @@ android {
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
+// Unit tests (Robolectric) run on the debug variant only: the Compose test
+// manifest is a debug-only dependency, so release unit tests can't start an activity.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { it.enableUnitTest = false }
+}
+
 kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }

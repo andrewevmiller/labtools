@@ -24,7 +24,7 @@ Edit only the paths you own. Shared files (root Gradle files, `settings.gradle.k
 | `calc/western/` | `:calc:western` | T-western / I-western |
 | `core/ui/` | `:core:ui` | UI-kit (Phase 2) |
 | `data/` | `:data` | Data (Phase 2) |
-| `feature/<x>/` | Phase 3 | F-x |
+| `feature/<x>/` | `:feature:<x>` | F-x (Phase 3), one each for cells, compounds, protein, western. The aliquot screens stay in `app/`. |
 | `app/` | `:app` | Integrator (navigation graph: lead) |
 
 ## Calculation modules (`calc/`)

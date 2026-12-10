@@ -29,8 +29,10 @@ include(":calc:common", ":calc:cells", ":calc:compounds", ":calc:protein", ":cal
 // build and test only the calc modules on a machine without one.
 //   :core:ui   shared Compose components (SciNumberField, QuantityField, PlateGrid, …)
 //   :data      Room libraries and runs, DataStore settings, seed data
+//   :feature:* Compose screens + ViewModels per tool (the aliquot screens stay in :app)
 //   :app       the app shell
 if (System.getenv("INCLUDE_APP") != "false") {
     include(":core:ui", ":data")
+    include(":feature:cells", ":feature:compounds", ":feature:protein", ":feature:western")
     include(":app")
 }
