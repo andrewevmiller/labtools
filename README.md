@@ -107,11 +107,12 @@ There is a way to do this without a cable. Copy `app-debug.apk` to the phone (by
 
 ## iPhone app (needs a Mac)
 
-You need Xcode 15 or newer, JDK 17 or newer, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+The iPhone app is the **cell aliquot calculator only**. The cells, compounds, protein assay and western tools are Android-only for now.
 
-```bash
-brew install xcodegen
-```
+You need:
+- **Xcode 15 or newer.** Open it once to accept its license.
+- **JDK 17.** Xcode's build step looks for it in Homebrew (`brew install openjdk@17`), in a JDK unpacked under `~/Library/Java/` (for example `~/Library/Java/jdk-17`), or wherever `/usr/libexec/java_home -v 17` finds it.
+- **[XcodeGen](https://github.com/yonaskolb/XcodeGen).** With Homebrew, run `brew install xcodegen`. Without it, download `xcodegen.zip` from XcodeGen's latest GitHub release, unzip it, and run `xcodegen/bin/xcodegen` in place of `xcodegen` below.
 
 ```bash
 cd ios && xcodegen
@@ -129,10 +130,10 @@ Run the shared math tests on the iOS simulator:
 ./gradlew :calc:iosSimulatorArm64Test
 ```
 
-Run the iOS tests (12 XCTest + 3 UI tests) on a simulator:
+Run the iOS tests (12 XCTest + 4 UI tests) on a simulator. Use any iPhone simulator that `xcrun simctl list devices available` shows:
 
 ```bash
-xcodebuild test -project ios/CellAliquot.xcodeproj -scheme CellAliquot -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild test -project ios/CellAliquot.xcodeproj -scheme CellAliquot -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
 
 TEST_PLAN.md lists every test and what it covers. MAC_SESSION.md sets up a Claude Code session on a Mac to run them all.

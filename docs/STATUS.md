@@ -1,6 +1,6 @@
 # Status board
 
-**Phase:** 3 done (all four feature modules merged), next Phase 4 (app shell). Gate 2 passed on 2026-12-10. Gate 0 and Gate 1 passed on 2026-12-10.
+**Phase:** 4 merged (app shell, Sonnet Integrator), next Phase 5 (Haiku verifier). main merged in (Show the math, PR #2/#3). Gate 2 passed on 2026-12-10. Gate 0 and Gate 1 passed on 2026-12-10.
 
 **Gate 1:** 421/421 calc tests green (aliquot 52, common 94, cells 75, compounds 56, protein 76, western 68; western is now 49 after the gel recipe was removed, U3). Line coverage 97.4 % overall (Kover; every module ≥ 93.9 %). No TODO in calc/. The lead spot-checked at least 3 tests per module against the spec tables when merging. `./gradlew build` is green.
 
