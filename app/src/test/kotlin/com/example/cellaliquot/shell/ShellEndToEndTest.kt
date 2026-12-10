@@ -67,6 +67,9 @@ class ShellEndToEndTest {
 
     @After
     fun tearDown() {
+        // The compose rule finishes the activity only after @After, so stop it
+        // first: otherwise its Room flows can query the closed database (flaky).
+        rule.activityRule.scenario.close()
         db.close()
     }
 
