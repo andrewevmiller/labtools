@@ -44,6 +44,33 @@ final class LabToolsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["DILUTE"].exists)
     }
 
+    func testShowTheMathRevealsAndHidesTheWorking() {
+        enterCase1()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "ADVANCED")).firstMatch.tap()
+        type("Overage %", "0")
+        tapCalculate()
+        XCTAssertTrue(app.staticTexts["24 aliquots of 1.00 mL"].waitForExistence(timeout: 5))
+
+        let toggle = app.buttons["showMath"]
+        XCTAssertFalse(app.staticTexts["Stock to add (C₁V₁ = C₂V₂)"].exists)
+        if !toggle.isHittable { app.swipeUp() }
+        toggle.tap()
+
+        // Opening scrolls the working into view, and it matches the protocol:
+        // case 1 with no overage is 24 aliquots, so 10.00 mL of stock in 24.00 mL total.
+        XCTAssertTrue(app.staticTexts["Cells in the stock"].waitForExistence(timeout: 5))
+        XCTAssertTrue(toggle.isHittable)
+        XCTAssertEqual(toggle.value as? String, "Expanded")
+        XCTAssertTrue(app.staticTexts["Stock to add (C₁V₁ = C₂V₂)"].exists)
+        XCTAssertTrue(app.staticTexts["= 24 aliquots"].exists)
+        XCTAssertTrue(app.staticTexts["= 10.00 mL"].exists)
+        XCTAssertTrue(app.staticTexts["= 14.00 mL"].exists)
+
+        toggle.tap()
+        XCTAssertFalse(app.staticTexts["Stock to add (C₁V₁ = C₂V₂)"].exists)
+        XCTAssertEqual(toggle.value as? String, "Collapsed")
+    }
+
     func testZeroConcentrationShowsAnInlineError() {
         enterCase1()
         type("Stock concentration, number", "0")
