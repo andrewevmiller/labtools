@@ -32,8 +32,8 @@ struct RootView: View {
                     SettingsView(model: model, showLabel: !keyboardUp)
                 }
             }
-            // The label bleeds off the bottom edge, so let it run under the home indicator.
-            .ignoresSafeArea(.container, edges: .bottom)
+            // Screens stop above the home indicator, so it never covers the bottom label;
+            // only the foot of the label's letters runs past the edge (see BleedLabel).
 
             if let message = model.message {
                 Text(message).font(.system(size: 15)).foregroundColor(c.ground)

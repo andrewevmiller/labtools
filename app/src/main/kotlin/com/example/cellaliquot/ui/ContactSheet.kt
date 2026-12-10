@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -340,13 +341,17 @@ fun Placemat(modifier: Modifier = Modifier, seed: Int = 7, lines: Int = 28) {
 /**
  * The large serif label in capitals that sits on the bottom edge and bleeds
  * off it. Shrinks to fit the width so it never wraps.
+ *
+ * The band sits above the system navigation bar, so the gesture handle never
+ * covers the word, and only the foot of the letters runs past the edge: a
+ * small underhang that keeps the bleed without hurting legibility.
  */
 @Composable
 fun BleedLabel(text: String, modifier: Modifier = Modifier, bandHeight: Dp = 96.dp) {
     val c = LocalSheet.current
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    BoxWithConstraints(modifier.fillMaxWidth().height(bandHeight).clipToBounds()) {
+    BoxWithConstraints(modifier.fillMaxWidth().navigationBarsPadding().height(bandHeight).clipToBounds()) {
         val maxWidthPx = with(density) { maxWidth.toPx() }
         val upper = text.uppercase()
         val size: TextUnit = remember(upper, maxWidthPx) {
@@ -365,12 +370,15 @@ fun BleedLabel(text: String, modifier: Modifier = Modifier, bandHeight: Dp = 96.
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .wrapContentHeight(unbounded = true, align = Alignment.Top)
-                .offset(y = with(density) { (size.toPx() * 0.22f).toDp() })
+                .offset(y = with(density) { (size.toPx() * BleedUnderhang).toDp() })
                 .semantics { heading() }
                 .testTag("bleedLabel")
         )
     }
 }
+
+/** How far the bleed label drops below its band, as a fraction of its font size. */
+private const val BleedUnderhang = 0.08f
 
 /** A kicker-labelled block of muted caption + value pairs, two per row. */
 @Composable
