@@ -1,0 +1,59 @@
+import XCTest
+
+/// Smoke tests that mirror the Android UI tests.
+final class LabToolsUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launch()
+    }
+
+    private func type(_ id: String, _ text: String) {
+        let field = app.textFields[id]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "missing field \(id)")
+        field.tap()
+        if let current = field.value as? String, !current.isEmpty {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        }
+        field.typeText(text)
+    }
+
+    private func enterCase1() {
+        type("Stock concentration, number", "2.4")
+        type("Stock concentration, power of ten", "6")
+        type("Stock volume in mL", "10")
+        type("Target concentration, number", "1")
+        type("Target concentration, power of ten", "6")
+        type("Aliquot volume in mL", "1")
+    }
+
+    private func tapCalculate() {
+        let button = app.buttons["calculate"]
+        if !button.isHittable { app.swipeUp() }
+        button.tap()
+    }
+
+    func testCase1ShowsTwentyFourAliquots() {
+        enterCase1()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "ADVANCED")).firstMatch.tap()
+        type("Overage %", "0")
+        tapCalculate()
+        XCTAssertTrue(app.staticTexts["24 aliquots of 1.00 mL"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["DILUTE"].exists)
+    }
+
+    func testZeroConcentrationShowsAnInlineError() {
+        enterCase1()
+        type("Stock concentration, number", "0")
+        tapCalculate()
+        XCTAssertTrue(app.staticTexts["Stock concentration must be greater than 0."].waitForExistence(timeout: 5))
+    }
+
+    func testUnitToggleConvertsTheTypedValue() {
+        type("Aliquot volume in mL", "1")
+        app.buttons["Aliquot volume unit µL"].tap()
+        XCTAssertEqual(app.textFields["Aliquot volume in µL"].value as? String, "1000")
+    }
+}

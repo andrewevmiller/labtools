@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+*.jks
+keystore.properties
+
+# Built artifacts handed out separately
+*.apk
+*.zip

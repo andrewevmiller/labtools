@@ -1,0 +1,62 @@
+# XcodeGen spec. On a Mac: `brew install xcodegen && cd ios && xcodegen`,
+# then open CellAliquot.xcodeproj.
+name: CellAliquot
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  CellAliquot:
+    type: application
+    platform: iOS
+    sources: [CellAliquot]
+    info:
+      path: CellAliquot/Info.plist
+      properties:
+        CFBundleDisplayName: LabTools
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.cellaliquot
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Built by Gradle from the shared Kotlin module (calc/).
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../calc/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "AliquotCalc"]
+        CODE_SIGN_STYLE: Automatic
+    preBuildScripts:
+      - name: Build shared Kotlin (AliquotCalc.framework)
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :calc:embedAndSignAppleFrameworkForXcode
+  CellAliquotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [CellAliquotTests]
+    dependencies:
+      - target: CellAliquot
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../calc/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+  CellAliquotUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [CellAliquotUITests]
+    dependencies:
+      - target: CellAliquot
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  CellAliquot:
+    build:
+      targets:
+        CellAliquot: all
+    test:
+      targets: [CellAliquotTests, CellAliquotUITests]

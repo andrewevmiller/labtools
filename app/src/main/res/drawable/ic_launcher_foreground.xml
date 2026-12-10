@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LabTools icon, concept #2 "Label bleed" (Contact Sheet):
+     red marker square, ink rule, and "LT" in the serif label bleeding off the
+     bottom edge. Artwork sits in the 66dp safe zone of the 108dp canvas; the
+     letters run past the mask's bottom edge on purpose. Glyphs traced from
+     DejaVu Serif Bold (Century Schoolbook fallback). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#C0291C" android:pathData="M31.56,32.88h3.3v3.3h-3.3z" />
+    <path android:fillColor="#EDEDED" android:pathData="M31.56,39.48h44.88v1.06h-44.88z" />
+    <path android:fillColor="#EDEDED" android:pathData="M31.62 94V91.43H35.68V64.82H31.62V62.24H47.96V64.82H43.87V91.09H56.38V86.07H59.25V94ZM66.78 94V91.43H70.99V65.16H62.29V70.18H59.38V62.24H90.86V70.18H87.98V65.16H79.22V91.43H83.45V94Z" />
+</vector>
