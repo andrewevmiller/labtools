@@ -1,6 +1,6 @@
 # Status board
 
-**Phase:** 3 (feature screens). Gate 2 passed on 2026-12-10. Gate 0 and Gate 1 passed on 2026-12-10.
+**Phase:** 3 done (all four feature modules merged), next Phase 4 (app shell). Gate 2 passed on 2026-12-10. Gate 0 and Gate 1 passed on 2026-12-10.
 
 **Gate 1:** 421/421 calc tests green (aliquot 52, common 94, cells 75, compounds 56, protein 76, western 68; western is now 49 after the gel recipe was removed, U3). Line coverage 97.4 % overall (Kover; every module ≥ 93.9 %). No TODO in calc/. The lead spot-checked at least 3 tests per module against the spec tables when merging. `./gradlew build` is green.
 
@@ -40,9 +40,9 @@
 | core/ui kit | UI-kit | merged (36 tests; ComponentGallery demo) |
 | data layer | Data | merged (52 tests; schema v1, 8 tables) |
 | feature/compounds | F-compounds (Haiku) | merged (30 tests; screenshots in docs/screens/compounds) | |
-| feature/cells | F-cells (Haiku) | in progress | |
-| feature/protein | F-protein (Haiku) | in progress | |
-| feature/western | F-western (Haiku) | in progress (no gel screen: U3) | |
+| feature/cells | F-cells (Haiku) | merged (32 tests; screenshots in docs/screens/cells) | |
+| feature/protein | F-protein (Haiku) | merged (27 tests: scenario A, B, W1, W3 via the UI) | |
+| feature/western | F-western (Haiku) | merged (55 tests; no gel screen: U3) | |
 | aliquot screens | (none) | kept as built in app/ | |
 | app shell, handoffs, export | Integrator | todo |
 | verification | Verifier | todo |
