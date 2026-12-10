@@ -8,12 +8,12 @@ Goal: before anything goes onto a phone, prove that the numbers are right and th
 
 | Step | Command | Needs | Status |
 |---|---|---|---|
-| 1. Shared math tests (JVM) | `./gradlew :calc:jvmTest` | any machine | ✅ 52 pass |
+| 1. Shared math tests (JVM) | `./gradlew :calc:jvmTest` | any machine | ✅ 65 pass |
 | 2. Android unit tests | `./gradlew :app:testDebugUnitTest` | Android SDK | ✅ 20 pass |
 | 3. Lint | `./gradlew :app:lintDebug` | Android SDK | ✅ no issues |
-| 4. UI tests on the phone | `./gradlew connectedAndroidTest` | Android phone over USB | 🟡 21 written |
-| 5. Shared math on iOS | `./gradlew :calc:iosSimulatorArm64Test` | Mac | 🟡 same 52 tests |
-| 6. iOS tests | `xcodebuild test` (see MAC_SESSION.md) | Mac + Xcode | 🟡 15 written |
+| 4. UI tests on the phone | `./gradlew connectedAndroidTest` | Android phone over USB | ✅ 22 pass |
+| 5. Shared math on iOS | `./gradlew :calc:iosSimulatorArm64Test` | Mac | 🟡 same 65 tests |
+| 6. iOS tests | `xcodebuild test` (see MAC_SESSION.md) | Mac + Xcode | 🟡 16 written |
 | 7. Manual bench check | checklist at the end | phones | ⬜ |
 
 Steps 1–6 also run on GitHub Actions (`.github/workflows/ci.yml`): 1–4 on every push, 5–6 on pushes to `main`. Push only when steps 1–6 are green. Step 7 is required before the first install that anyone uses at the bench.
@@ -29,6 +29,7 @@ These tests are written with `kotlin.test`, so the same files run on the JVM (st
 | `EdgeCaseAndInvariantTest` › `BoundaryTest` | Exactly ±2 % from the target counts as Split; just past it is Dilute or Concentrate. Viability can tip the case. The `floor` guard (0.3 / 0.1 mL gives 3, not 2). Requesting maxN versus maxN + 1. 0 % overage and spin loss. 100 % viability behaves like no viability. |
 | `CombinationTest` | Viability with Concentrate, overage with Split and with Concentrate, Insufficient arising from Split and from Concentrate (the shortfall uses recoverable cells) |
 | `InvariantTest` | 5,000 seeded random inputs: stock + diluent = total, volumes never negative, never uses more stock than exists, Dilute's round trip, Concentrate's resuspend × Ct = cells needed, `n ≤ maxN`, maxN is the largest count that fits, more stock never lowers maxN, any `n ≤ maxN` is never Insufficient |
+| `WorkingsTest` | "Show the math": the step-by-step working for every case. Each answer is the protocol's own figure, steps come in order, viability comes first when set, the ±2 % test for Split, spin loss for Concentrate, where an Insufficient shortfall comes from, a quotient is cut (not rounded) before rounding down, forced units and the diluent name carry through, and 5,000 seeded random inputs always give a complete working |
 | `DisplayEdgeTest` | Halves round away from zero and there is no "-0.0"; the 9.995 → 10ⁿ⁺¹ carry; negative exponents; very large and very small volumes; parsing limits (±30 exponent, "NaN", "Infinity", "1.2.3"); intermediate-dilution factor choice |
 
 ## 2. Android ViewModel (`app/src/test`)
@@ -55,7 +56,7 @@ These tests are written with `kotlin.test`, so the same files run on the JVM (st
 - Inline errors for zero and blank fields.
 - The results screen for all four cases.
 
-**`AliquotUiFlowTest` (12 tests):**
+**`AliquotUiFlowTest` (13 tests):**
 - Specific number shows the N field, and Max hides it.
 - A specific N is used; too many shows Insufficient.
 - The Settings screen rejects bad values and saves good ones; forcing µL changes how results read.
@@ -65,7 +66,8 @@ These tests are written with `kotlin.test`, so the same files run on the JVM (st
 - Back returns to Input with the form kept.
 - The light theme renders.
 - At 200 % font size the protocol is still reachable.
-- Every action is clickable and at least 48 dp tall.
+- "Show the math" opens the working scrolled into view, with the protocol's figures, and closes it again.
+- Every action, including "Show the math", is clickable and at least 48 dp tall.
 
 ## 4. iOS (`ios/`)
 
@@ -77,10 +79,11 @@ These tests are written with `kotlin.test`, so the same files run on the JVM (st
 - Settings and presets persist across launches.
 - The shared formatting reads the same as on Android.
 
-**`CellAliquotUITests/LabToolsUITests` (3 XCUITest tests):**
+**`CellAliquotUITests/LabToolsUITests` (4 XCUITest tests):**
 - Acceptance case 1 shows "24 aliquots of 1.00 mL" and the DILUTE label.
 - A zero concentration shows its inline error.
 - The µL toggle converts the typed value.
+- "Show the math" opens the working scrolled into view, with case 1's figures, and closes it again.
 
 ## 5. Not automated
 
