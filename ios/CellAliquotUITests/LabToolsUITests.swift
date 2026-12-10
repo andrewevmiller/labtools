@@ -13,11 +13,23 @@ final class LabToolsUITests: XCTestCase {
     private func type(_ id: String, _ text: String) {
         let field = app.textFields[id]
         XCTAssertTrue(field.waitForExistence(timeout: 5), "missing field \(id)")
-        field.tap()
+        focus(field, id)
         if let current = field.value as? String, !current.isEmpty {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
         field.typeText(text)
+    }
+
+    /// Tap until the field really has keyboard focus. On a slow simulator a
+    /// single tap can return before focus moves, and typeText then fails.
+    private func focus(_ field: XCUIElement, _ id: String) {
+        let focused = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<3 {
+            field.tap()
+            let waiter = XCTNSPredicateExpectation(predicate: focused, object: field)
+            if XCTWaiter().wait(for: [waiter], timeout: 3) == .completed { return }
+        }
+        XCTFail("field \(id) never took keyboard focus")
     }
 
     private func enterCase1() {
