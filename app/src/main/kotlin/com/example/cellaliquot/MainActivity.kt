@@ -4,23 +4,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.cellaliquot.data.DataStoreSettingsStore
-import com.example.cellaliquot.ui.AliquotApp
-import com.example.cellaliquot.ui.ContactSheetTheme
+import com.example.cellaliquot.shell.AppContainer
+import com.example.cellaliquot.shell.LabToolsApp
+import com.example.labtools.core.ui.LabToolsTheme
 
-/** Single activity: hosts the Compose UI and the one ViewModel. */
+/** Single activity: hosts the LabTools shell (home grid, tools, settings, log). */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val store = DataStoreSettingsStore(applicationContext)
+        val container = AppContainer.create(applicationContext)
         setContent {
-            ContactSheetTheme {
-                val vm: AliquotViewModel = viewModel(factory = viewModelFactory { initializer { AliquotViewModel(store) } })
-                AliquotApp(vm)
+            LabToolsTheme {
+                LabToolsApp(container)
             }
         }
     }

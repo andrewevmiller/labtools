@@ -11,7 +11,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.labtools.calc.common.VolumeUnit
 import com.example.labtools.calc.common.fixed
 import com.example.labtools.core.ui.FieldLabel
+import androidx.compose.ui.platform.testTag
+import com.example.labtools.core.ui.OutlineButton
 import com.example.labtools.core.ui.ProtocolCard
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.QuantityField
 import com.example.labtools.core.ui.QuantityUnits
 import com.example.labtools.core.ui.ResultTable
@@ -23,13 +27,21 @@ import com.example.labtools.data.VesselDao
 
 /** Entry point for the app shell: the split calculator (mode A ratio, mode B count). */
 @Composable
-fun SplitRoute(vesselDao: VesselDao, modifier: Modifier = Modifier) {
+fun SplitRoute(
+    vesselDao: VesselDao,
+    modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val vm: SplitViewModel = viewModel(factory = viewModelFactory { initializer { SplitViewModel(vesselDao) } })
-    SplitScreen(vm, modifier)
+    SplitScreen(vm, modifier, onSaveToLog)
 }
 
 @Composable
-fun SplitScreen(vm: SplitViewModel, modifier: Modifier = Modifier) {
+fun SplitScreen(
+    vm: SplitViewModel,
+    modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val state by vm.state.collectAsState()
     val f = state.form
     val e = state.errors
@@ -144,6 +156,25 @@ fun SplitScreen(vm: SplitViewModel, modifier: Modifier = Modifier) {
             )
             WarningCard(o.warnings)
             ProtocolCard(o.steps)
+            if (onSaveToLog != null) {
+                OutlineButton(
+                    text = "Save to log",
+                    onClick = {
+                        onSaveToLog(
+                            "Split",
+                            logInputsJson(
+                                "mode" to f.mode.label,
+                                "sourceAreaCm2" to f.sourceArea,
+                                "ratioN" to f.ratioN,
+                                "destAreaCm2" to f.destArea,
+                                "destVolume" to "${f.destVol.text} ${f.destVol.unit}",
+                            ),
+                            protocolPlainText(o.steps, "Split"),
+                        )
+                    },
+                    modifier = Modifier.testTag("saveToLog"),
+                )
+            }
         }
     }
 }

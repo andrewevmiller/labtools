@@ -34,6 +34,8 @@ import com.example.labtools.core.ui.TextAction
 import com.example.labtools.core.ui.WarningCard
 import com.example.labtools.core.ui.bold
 import com.example.labtools.core.ui.plain
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.calc.common.fixed
 import androidx.compose.foundation.layout.Box
 
@@ -46,6 +48,7 @@ fun LoadingRoute(
     viewModel: ProteinViewModel,
     handoff: List<SampleConcentration> = emptyList(),
     modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(handoff) {
@@ -199,11 +202,32 @@ fun LoadingRoute(
             )
         }
 
+        val steps = protocolSteps(plan, state.settings.heatBeforeLoading, state.derived.loadingInput.settings.replicates)
         ProtocolCard(
-            steps = protocolSteps(plan, state.settings.heatBeforeLoading, state.derived.loadingInput.settings.replicates),
+            steps = steps,
             title = "Loading protocol",
             onCopied = { viewModel.setMessage("Copied the loading protocol.") },
         )
+        if (onSaveToLog != null) {
+            OutlineButton(
+                "Save to log",
+                onClick = {
+                    onSaveToLog(
+                        "Loading",
+                        logInputsJson(
+                            "targetUgPerLane" to lf.targetText,
+                            "replicates" to lf.repsText,
+                            "finalVolUl" to lf.finalText,
+                            "ldsUl" to lf.ldsText,
+                            "reducingAgentUl" to lf.raText,
+                            "samples" to lf.samples.joinToString("; ") { it.name },
+                        ),
+                        protocolPlainText(steps, "Loading protocol"),
+                    )
+                },
+                modifier = Modifier.testTag("saveToLog"),
+            )
+        }
     }
 }
 

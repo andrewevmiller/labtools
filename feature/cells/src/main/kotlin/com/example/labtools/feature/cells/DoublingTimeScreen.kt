@@ -17,7 +17,10 @@ import com.example.labtools.calc.common.fixed
 import com.example.labtools.calc.common.parseDecimal
 import com.example.labtools.core.ui.PrimaryButton
 import com.example.labtools.core.ui.ProtocolStep
+import com.example.labtools.core.ui.OutlineButton
 import com.example.labtools.core.ui.ProtocolCard
+import com.example.labtools.core.ui.protocolPlainText
+import com.example.labtools.data.logInputsJson
 import com.example.labtools.core.ui.ResultTable
 import com.example.labtools.core.ui.SciEntry
 import com.example.labtools.core.ui.SciNumberField
@@ -128,15 +131,23 @@ class DoublingTimeViewModel(private val cellLineDao: CellLineDao) : ViewModel() 
 
 /** Entry point for the app shell: doubling time from two cell counts. */
 @Composable
-fun DoublingTimeRoute(cellLineDao: CellLineDao, modifier: Modifier = Modifier) {
+fun DoublingTimeRoute(
+    cellLineDao: CellLineDao,
+    modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val vm: DoublingTimeViewModel = viewModel(
         factory = viewModelFactory { initializer { DoublingTimeViewModel(cellLineDao) } },
     )
-    DoublingTimeScreen(vm, modifier)
+    DoublingTimeScreen(vm, modifier, onSaveToLog)
 }
 
 @Composable
-fun DoublingTimeScreen(vm: DoublingTimeViewModel, modifier: Modifier = Modifier) {
+fun DoublingTimeScreen(
+    vm: DoublingTimeViewModel,
+    modifier: Modifier = Modifier,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null,
+) {
     val state by vm.state.collectAsState()
     val f = state.form
     val e = state.errors
@@ -170,6 +181,24 @@ fun DoublingTimeScreen(vm: DoublingTimeViewModel, modifier: Modifier = Modifier)
                 rows = listOf(cells("Doubling time", "${fixed(td, 1)} h")),
             )
             ProtocolCard(state.steps)
+            if (onSaveToLog != null) {
+                OutlineButton(
+                    text = "Save to log",
+                    onClick = {
+                        onSaveToLog(
+                            "Doubling time",
+                            logInputsJson(
+                                "n1" to "${f.n1.mantissa}e${f.n1.exponent}",
+                                "n2" to "${f.n2.mantissa}e${f.n2.exponent}",
+                                "deltaHours" to f.deltaHours,
+                                "doublingTimeH" to td,
+                            ),
+                            protocolPlainText(state.steps, "Doubling time"),
+                        )
+                    },
+                    modifier = Modifier.testTag("saveToLog"),
+                )
+            }
         }
         PickerField(
             label = "Cell line to save to",
