@@ -31,3 +31,5 @@ Agents append; the lead answers. Until a question is answered, the **Default** c
 | Q11 | Doubling time with N2 ≤ N1. | Validation error on `n2`. | lead |
 | Q12 | C1V1 max-aqueous check when C2 and the limit are in different kinds (molar vs mass) and there's no MW. | Skip the check; no warning. | lead |
 | Q13 | Split mode B (count-based): does viability apply? | No: the spec lists no viability input for mode B. | lead |
+| Q14 | Compounds validation, "not exactly one unknown" (stock maker: none or 2+ of `massMg`/`volumeMl`/`concMm` null; C1V1: none or 2+ of `c1`/`v1Ul`/`c2`/`v2Ul` null): which `field` does the FieldError name? | Tests accept an error on any one of the candidate fields. Suggest: the given fields when none is unknown, the null fields when 2+ are unknown. | T-compounds |
+| Q15 | C1V1 when C2 > C1 (after unit conversion), so V1 > V2 and the diluent is negative: validation error (on which field?) or a warning? The spec doesn't say. | Not tested yet. | T-compounds |
