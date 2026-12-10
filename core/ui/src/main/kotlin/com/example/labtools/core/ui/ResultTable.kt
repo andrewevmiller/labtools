@@ -77,7 +77,7 @@ fun ResultTable(
                             .padding(horizontal = 8.dp, vertical = 8.dp),
                         contentAlignment = Alignment.BottomStart
                     ) {
-                        Text(header.getOrElse(col) { "" }.uppercase(), style = SheetType.kicker.copy(letterSpacing = 1.sp), color = c.inkMuted)
+                        Text(header.getOrElse(col) { "" }.kickerCase(), style = SheetType.kicker.copy(letterSpacing = 1.sp), color = c.inkMuted)
                     }
                 }
                 rows.forEachIndexed { r, row ->

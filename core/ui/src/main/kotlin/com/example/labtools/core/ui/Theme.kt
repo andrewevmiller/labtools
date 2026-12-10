@@ -172,7 +172,7 @@ fun KickerRow(text: String, modifier: Modifier = Modifier, trailing: @Composable
         Box(Modifier.size(10.5.dp).background(c.red))
         Spacer(Modifier.width(14.dp))
         Text(
-            text.uppercase(), style = SheetType.kicker, color = c.inkMuted,
+            text.kickerCase(), style = SheetType.kicker, color = c.inkMuted,
             modifier = Modifier.weight(1f).semantics { heading() }
         )
         trailing()
@@ -183,7 +183,7 @@ fun KickerRow(text: String, modifier: Modifier = Modifier, trailing: @Composable
 /** Field or section label in kicker style. */
 @Composable
 fun FieldLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = SheetType.kicker, color = LocalSheet.current.inkMuted, modifier = modifier)
+    Text(text.kickerCase(), style = SheetType.kicker, color = LocalSheet.current.inkMuted, modifier = modifier)
 }
 
 /** Oxblood numbered tab: 01, 02, … */
@@ -297,7 +297,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text.uppercase(), style = SheetType.kicker.copy(fontSize = 15.sp), color = c.ground)
+        Text(text.kickerCase(), style = SheetType.kicker.copy(fontSize = 15.sp), color = c.ground)
     }
 }
 
@@ -310,7 +310,7 @@ fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text.uppercase(), style = SheetType.kicker, color = c.ink)
+        Text(text.kickerCase(), style = SheetType.kicker, color = c.ink)
     }
 }
 
@@ -330,5 +330,15 @@ fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier)
 internal fun PreviewSheet(dark: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     LabToolsTheme(dark = dark) {
         Column(Modifier.background(LocalSheet.current.ground).padding(ScreenPadding), content = content)
+    }
+}
+
+/**
+ * Upper-cases [this] for kicker labels, but keeps the micro sign: plain
+ * uppercase() turns "µg/µL" into "ΜG/ΜL" (Greek capital Mu), which reads as "MG/ML".
+ */
+fun String.kickerCase(): String = buildString {
+    for (ch in this@kickerCase) {
+        if (ch == 'µ' || ch == 'μ') append(ch) else append(ch.uppercase())
     }
 }
