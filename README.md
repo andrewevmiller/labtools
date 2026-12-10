@@ -112,6 +112,18 @@ xcodebuild test -project ios/CellAliquot.xcodeproj -scheme CellAliquot -destinat
 
 TEST_PLAN.md lists every test and what it covers. MAC_SESSION.md sets up a Claude Code session on a Mac to run them all.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on GitHub Actions:
+
+| Job | Runs on | When | What |
+|---|---|---|---|
+| `android` | Ubuntu | every push and PR | shared tests on the JVM, ViewModel tests, lint, debug APK (uploaded as an artifact) |
+| `android-ui` | Ubuntu + emulator (API 34) | after `android` passes | the Compose UI tests |
+| `ios` | macOS | pushes to `main`, or run by hand | shared tests on the iOS simulator, then the SwiftUI app's XCTest and XCUITest |
+
+The iOS app step is marked `continue-on-error` until the Swift code has passed once; remove that line after its first green run. Reports and the APK are under each run's **Artifacts**.
+
 ## Where the rules live
 
 - **Cases:** Dilute, Split only (stock within ±2 % of the target), Concentrate, and Insufficient. `planAliquots()` in `calc/.../AliquotCalculator.kt` holds all four, each commented with its formula.

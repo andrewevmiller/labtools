@@ -16,7 +16,7 @@ Goal: before anything goes onto a phone, prove that the numbers are right and th
 | 6. iOS tests | `xcodebuild test` (see MAC_SESSION.md) | Mac + Xcode | 🟡 15 written |
 | 7. Manual bench check | checklist at the end | phones | ⬜ |
 
-Push only when steps 1–6 are green. Step 7 is required before the first install that anyone uses at the bench.
+Steps 1–6 also run on GitHub Actions (`.github/workflows/ci.yml`): 1–4 on every push, 5–6 on pushes to `main`. Push only when steps 1–6 are green. Step 7 is required before the first install that anyone uses at the bench.
 
 ## 1. Shared calculation (`calc/src/commonTest`)
 
