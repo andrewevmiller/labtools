@@ -262,6 +262,8 @@ struct SeededRandom {
 }
 
 /// The big serif capitals label on the bottom edge, bleeding off it; shrinks to fit one line.
+/// It sits above the home indicator, and only the foot of the letters runs past the edge:
+/// a small underhang that keeps the bleed without hurting legibility.
 struct BleedLabel: View {
     @Environment(\.sheet) var c
     let text: String
@@ -272,7 +274,7 @@ struct BleedLabel: View {
                 .font(SheetFont.label(104)).tracking(-1)
                 .lineLimit(1).minimumScaleFactor(0.25)
                 .foregroundColor(c.ink)
-                .offset(y: 24)
+                .offset(y: 8) // about 8% of the 104 pt size, as on Android
                 .accessibilityAddTraits(.isHeader)
         }
         .frame(maxWidth: .infinity)

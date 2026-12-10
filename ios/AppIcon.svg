@@ -2,5 +2,7 @@
 <rect width="100" height="100" fill="#161616"/>
 <rect x="16" y="18" width="5" height="5" fill="#C0291C"/>
 <rect x="16" y="28" width="68" height="1.6" fill="#EDEDED"/>
-<path d="M16.09 104V100.1H22.25V59.79H16.09V55.89H40.84V59.79H34.66V99.58H53.61V91.98H57.96V104ZM69.36 104V100.1H75.74V60.3H62.56V67.91H58.15V55.89H105.84V67.91H101.49V60.3H88.21V100.1H94.63V104Z" fill="#EDEDED"/>
+<!-- "LT" scaled to 85% about its bottom-left corner (in line with the red square) and raised 2.5,
+     so the T fits inside the icon and only the letters' feet run past the bottom edge. -->
+<path transform="translate(0,-2.5) translate(16.09,104) scale(0.85) translate(-16.09,-104)" d="M16.09 104V100.1H22.25V59.79H16.09V55.89H40.84V59.79H34.66V99.58H53.61V91.98H57.96V104ZM69.36 104V100.1H75.74V60.3H62.56V67.91H58.15V55.89H105.84V67.91H101.49V60.3H88.21V100.1H94.63V104Z" fill="#EDEDED"/>
 </svg>
