@@ -122,7 +122,7 @@ TEST_PLAN.md lists every test and what it covers. MAC_SESSION.md sets up a Claud
 | `android-ui` | Ubuntu + emulator (API 34) | after `android` passes | the Compose UI tests |
 | `ios` | macOS | pushes to `main`, or run by hand | shared tests on the iOS simulator, then the SwiftUI app's XCTest and XCUITest |
 
-The iOS app step is marked `continue-on-error` until the Swift code has passed once; remove that line after its first green run. Reports and the APK are under each run's **Artifacts**.
+Reports and the APK are under each run's **Artifacts**.
 
 ## Where the rules live
 

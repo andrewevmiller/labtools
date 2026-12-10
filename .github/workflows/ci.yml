@@ -121,10 +121,7 @@ jobs:
           brew install xcodegen
           cd ios && xcodegen
 
-      # The Swift side has not been compiled before its first CI run, so a
-      # failure here is reported without failing the whole workflow (yet).
       - name: Build and test the iOS app
-        continue-on-error: true
         working-directory: ios
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "
