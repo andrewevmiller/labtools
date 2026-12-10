@@ -1,13 +1,20 @@
 package com.example.labtools.calc.cells
 
+import com.example.cellaliquot.calc.spinLossWarning
 import com.example.labtools.calc.common.Defaults
 import com.example.labtools.calc.common.FieldError
+import com.example.labtools.calc.common.fixed
+import com.example.labtools.calc.common.formatSci
+import com.example.labtools.calc.common.plainNumber
+import com.example.labtools.calc.common.safeFloor
+import kotlin.math.ln
+import kotlin.math.pow
 
 /*
  * Cells tab: seeding, split, passage planner, doubling time (module spec §1).
  *
- * CONTRACT (Phase 0). Only the lead changes these signatures. Bodies marked
- * TODO() are implemented by I-cells; tests (spec §1.5, C1–C10) by T-cells.
+ * CONTRACT (Phase 0). Only the lead changes these signatures. Bodies are
+ * implemented by I-cells; tests (spec §1.5, C1–C10) by T-cells.
  *
  * Units: cell concentrations in cells/mL, volumes in mL unless the name ends
  * in Ul, areas in cm², times in hours, densities in cells/cm².
@@ -128,15 +135,132 @@ sealed class SeedingPlan {
     ) : SeedingPlan()
 }
 
-fun validateSeeding(input: SeedingInput): List<FieldError> = TODO()
+fun validateSeeding(input: SeedingInput): List<FieldError> {
+    val errors = mutableListOf<FieldError>()
+    if (!input.vessel.areaCm2.isPositiveFinite()) {
+        errors += FieldError("vessel", "Vessel area must be greater than 0.")
+    }
+    if (input.nWells < 1) errors += FieldError("nWells", "Number of wells must be 1 or more.")
+    // A nested value is reported on the top-level property (Q22a).
+    if (!input.mode.amount().isPositiveFinite()) {
+        errors += FieldError("mode", "Seeding amount must be greater than 0.")
+    }
+    if (!input.workingVolMl.isPositiveFinite()) {
+        errors += FieldError("workingVolMl", "Working volume must be greater than 0.")
+    }
+    if (!input.stockConc.isPositiveFinite()) {
+        errors += FieldError("stockConc", "Stock concentration must be greater than 0.")
+    }
+    input.viability?.let {
+        if (!(it > 0.0 && it <= 1.0)) errors += FieldError("viability", "Viability must be above 0 % and at most 100 %.")
+    }
+    input.stockVolMl?.let {
+        if (!it.isPositiveFinite()) errors += FieldError("stockVolMl", "Stock volume must be greater than 0.")
+    }
+    if (!(input.overage >= 0.0 && input.overage.isFinite())) {
+        errors += FieldError("overage", "Overage must be 0 % or more.")
+    }
+    input.cellLine?.let { errors += validateCellLine(it) }
+    if (!(input.spinLoss >= 0.0 && input.spinLoss < 1.0)) {
+        errors += FieldError("spinLoss", "Spin loss must be from 0 % to below 100 %.")
+    }
+    if (!input.minPipetteUl.isPositiveFinite()) {
+        errors += FieldError("minPipetteUl", "Minimum pipetting volume must be greater than 0.")
+    }
+    return errors
+}
 
-fun planSeeding(input: SeedingInput): SeedingPlan = TODO()
+/**
+ * Spec §1.1. Order of the checks (Q4): Insufficient first (when Vs is given,
+ * totalCells > CsEff × Vs, no spin loss), then Direct (CsEff ≥ seedConc),
+ * otherwise Concentrate.
+ */
+fun planSeeding(input: SeedingInput): SeedingPlan {
+    val errors = validateSeeding(input)
+    require(errors.isEmpty()) { "Invalid input: $errors" }
+
+    val area = input.vessel.areaCm2
+    val vw = input.workingVolMl
+    val cellsPerWell = when (val mode = input.mode) {
+        is SeedingMode.CellsPerWell -> mode.cells
+        is SeedingMode.CellsPerCm2 -> mode.density * area
+        is SeedingMode.CellsPerMl -> mode.conc * vw
+    }
+    val seedConc = cellsPerWell / vw
+    val totalVol = input.nWells * vw * (1.0 + input.overage)
+    val totalCells = seedConc * totalVol
+    val csEff = input.stockConc * (input.viability ?: 1.0)
+
+    val warnings = mutableListOf<String>()
+    input.cellLine?.let { line ->
+        val density = cellsPerWell / area
+        belowMinSeedingWarning(density, line)?.let { warnings += it }
+        if (density > line.confluentDensityPerCm2) {
+            warnings += "Seeding density (${formatSci(density)} cells/cm²) is above the confluent density " +
+                "of ${line.name} (${formatSci(line.confluentDensityPerCm2)} cells/cm²)."
+        }
+    }
+
+    val vs = input.stockVolMl
+    if (vs != null && totalCells > csEff * vs) {
+        val availableCells = csEff * vs
+        val maxWells = safeFloor(csEff * vs / (cellsPerWell * (1.0 + input.overage)))
+        if (maxWells == 0) warnings += "Not enough cells for even one well."
+        return SeedingPlan.Insufficient(
+            cellsPerWell = cellsPerWell,
+            seedConc = seedConc,
+            totalCells = totalCells,
+            availableCells = availableCells,
+            maxWells = maxWells,
+            warnings = warnings
+        )
+    }
+
+    if (csEff >= seedConc) {
+        val stockVol = totalCells / csEff
+        val stockUl = stockVol * 1000.0
+        if (stockUl < input.minPipetteUl) {
+            warnings += "Stock volume (${fixed(stockUl, 1)} µL) is below the minimum pipetting volume " +
+                "(${plainNumber(input.minPipetteUl)} µL). Dilute the cell suspension first."
+        }
+        return SeedingPlan.Direct(
+            cellsPerWell = cellsPerWell,
+            seedConc = seedConc,
+            totalVolMl = totalVol,
+            totalCells = totalCells,
+            stockVolMl = stockVol,
+            mediumVolMl = totalVol - stockVol,
+            warnings = warnings
+        )
+    }
+
+    // Concentrate (Q4). The aliquot calculator's planAliquots can't be called
+    // as is: it treats CsEff within ±2 % of the target as "split only", caps
+    // overage below 100 % and counts spin loss in its sufficiency check. Its
+    // Concentrate formulas are applied directly instead, with its warning text.
+    return SeedingPlan.Concentrate(
+        cellsPerWell = cellsPerWell,
+        seedConc = seedConc,
+        totalVolMl = totalVol,
+        totalCells = totalCells,
+        spinStockMl = totalCells / csEff / (1.0 - input.spinLoss),
+        resuspendMl = totalVol,
+        warnings = warnings + spinLossWarning(input.spinLoss)
+    )
+}
 
 /** One row of a density series: its own seeding amount and well count. */
 data class SeriesRow(val mode: SeedingMode, val nWells: Int)
 
 /** Plans each row separately with the rest of [base]. Results are in row order. */
-fun planSeedingSeries(base: SeedingInput, rows: List<SeriesRow>): List<SeedingPlan> = TODO()
+fun planSeedingSeries(base: SeedingInput, rows: List<SeriesRow>): List<SeedingPlan> =
+    rows.map { planSeeding(base.copy(mode = it.mode, nWells = it.nWells)) }
+
+private fun SeedingMode.amount(): Double = when (this) {
+    is SeedingMode.CellsPerWell -> cells
+    is SeedingMode.CellsPerCm2 -> density
+    is SeedingMode.CellsPerMl -> conc
+}
 
 // ---------------------------------------------------------------------------
 // 1.2 Split
@@ -181,13 +305,89 @@ data class SplitPlan(
     val warnings: List<String>
 )
 
-fun validateSplitRatio(input: SplitRatioInput): List<FieldError> = TODO()
+fun validateSplitRatio(input: SplitRatioInput): List<FieldError> {
+    val errors = mutableListOf<FieldError>()
+    if (!input.resuspendedVolMl.isPositiveFinite()) {
+        errors += FieldError("resuspendedVolMl", "Resuspended volume must be greater than 0.")
+    }
+    if (!input.sourceAreaCm2.isPositiveFinite()) {
+        errors += FieldError("sourceAreaCm2", "Source vessel area must be greater than 0.")
+    }
+    if (!input.ratioN.isPositiveFinite()) errors += FieldError("ratioN", "Split ratio must be greater than 0.")
+    if (!input.destAreaCm2.isPositiveFinite()) {
+        errors += FieldError("destAreaCm2", "Destination vessel area must be greater than 0.")
+    }
+    if (!input.destWorkingVolMl.isPositiveFinite()) {
+        errors += FieldError("destWorkingVolMl", "Destination working volume must be greater than 0.")
+    }
+    return errors
+}
 
-fun planSplitByRatio(input: SplitRatioInput): SplitPlan = TODO()
+/** Spec §1.2 mode A. */
+fun planSplitByRatio(input: SplitRatioInput): SplitPlan {
+    val errors = validateSplitRatio(input)
+    require(errors.isEmpty()) { "Invalid input: $errors" }
+    val fraction = input.destAreaCm2 / (input.ratioN * input.sourceAreaCm2)
+    val transferVol = input.resuspendedVolMl * fraction
+    return SplitPlan(
+        fraction = fraction,
+        transferVolMl = transferVol,
+        mediumVolMl = input.destWorkingVolMl - transferVol,
+        maxVessels = safeFloor(input.resuspendedVolMl / transferVol),
+        warnings = transferWarnings(transferVol, input.destWorkingVolMl)
+    )
+}
 
-fun validateSplitCount(input: SplitCountInput): List<FieldError> = TODO()
+fun validateSplitCount(input: SplitCountInput): List<FieldError> {
+    val errors = mutableListOf<FieldError>()
+    if (!input.stockConc.isPositiveFinite()) {
+        errors += FieldError("stockConc", "Stock concentration must be greater than 0.")
+    }
+    val targetValue = when (val t = input.target) {
+        is SplitTarget.CellsPerVessel -> t.cells
+        is SplitTarget.CellsPerCm2 -> t.density
+    }
+    // A nested value is reported on the top-level property (Q22a).
+    if (!targetValue.isPositiveFinite()) errors += FieldError("target", "Target must be greater than 0.")
+    if (!input.destAreaCm2.isPositiveFinite()) {
+        errors += FieldError("destAreaCm2", "Destination vessel area must be greater than 0.")
+    }
+    if (!input.destWorkingVolMl.isPositiveFinite()) {
+        errors += FieldError("destWorkingVolMl", "Destination working volume must be greater than 0.")
+    }
+    input.resuspendedVolMl?.let {
+        if (!it.isPositiveFinite()) errors += FieldError("resuspendedVolMl", "Resuspended volume must be greater than 0.")
+    }
+    return errors
+}
 
-fun planSplitByCount(input: SplitCountInput): SplitPlan = TODO()
+/** Spec §1.2 mode B. No viability input (Q13). */
+fun planSplitByCount(input: SplitCountInput): SplitPlan {
+    val errors = validateSplitCount(input)
+    require(errors.isEmpty()) { "Invalid input: $errors" }
+    val targetCells = when (val t = input.target) {
+        is SplitTarget.CellsPerVessel -> t.cells
+        is SplitTarget.CellsPerCm2 -> t.density * input.destAreaCm2
+    }
+    val transferVol = targetCells / input.stockConc
+    return SplitPlan(
+        fraction = null,
+        transferVolMl = transferVol,
+        mediumVolMl = input.destWorkingVolMl - transferVol,
+        maxVessels = input.resuspendedVolMl?.let { safeFloor(it / transferVol) },
+        warnings = transferWarnings(transferVol, input.destWorkingVolMl)
+    )
+}
+
+private fun transferWarnings(transferVolMl: Double, destWorkingVolMl: Double): List<String> =
+    if (transferVolMl > destWorkingVolMl) {
+        listOf(
+            "Transfer volume (${fixed(transferVolMl, 2)} mL) is larger than the destination working volume " +
+                "(${fixed(destWorkingVolMl, 2)} mL)."
+        )
+    } else {
+        emptyList()
+    }
 
 // ---------------------------------------------------------------------------
 // 1.3 Passage planner
@@ -196,7 +396,8 @@ fun planSplitByCount(input: SplitCountInput): SplitPlan = TODO()
 /**
  * Growth model: N(t) = N0 for t ≤ lag, N0 × 2^((t − lag) / Td) for t > lag.
  */
-fun cellsAt(n0: Double, hours: Double, lagH: Double, doublingTimeH: Double): Double = TODO()
+fun cellsAt(n0: Double, hours: Double, lagH: Double, doublingTimeH: Double): Double =
+    if (hours <= lagH) n0 else n0 * 2.0.pow((hours - lagH) / doublingTimeH)
 
 /** Forward mode: "What will I have?" The UI converts a date/time to hours. */
 data class PassageForwardInput(
@@ -235,16 +436,86 @@ data class PassagePlan(
     val warnings: List<String>
 )
 
-fun validatePassageForward(input: PassageForwardInput): List<FieldError> = TODO()
+fun validatePassageForward(input: PassageForwardInput): List<FieldError> {
+    val errors = mutableListOf<FieldError>()
+    if (!input.n0.isPositiveFinite()) errors += FieldError("n0", "Starting cell number must be greater than 0.")
+    if (!input.areaCm2.isPositiveFinite()) errors += FieldError("areaCm2", "Vessel area must be greater than 0.")
+    errors += validateCellLine(input.cellLine)
+    errors += validateHours(input.hours)
+    return errors
+}
 
-fun planPassageForward(input: PassageForwardInput): PassageForecast = TODO()
+/** Spec §1.3 forward mode. */
+fun planPassageForward(input: PassageForwardInput): PassageForecast {
+    val errors = validatePassageForward(input)
+    require(errors.isEmpty()) { "Invalid input: $errors" }
+    val line = input.cellLine
+    val cells = cellsAt(input.n0, input.hours, line.lagH, line.doublingTimeH)
+    val confluentCells = line.confluentDensityPerCm2 * input.areaCm2
+    val confluence = cells / confluentCells
 
-fun validatePassageBackward(input: PassageBackwardInput): List<FieldError> = TODO()
+    val warnings = mutableListOf<String>()
+    if (confluence > NEAR_CONFLUENCE_LIMIT) warnings += NEAR_CONFLUENCE_WARNING
+    belowMinSeedingWarning(input.n0 / input.areaCm2, line)?.let { warnings += it }
+    if (input.hours < line.lagH) warnings += beforeLagWarning(input.hours, line.lagH)
+    return PassageForecast(cells, confluentCells, confluence, warnings)
+}
 
-fun planPassageBackward(input: PassageBackwardInput): PassagePlan = TODO()
+fun validatePassageBackward(input: PassageBackwardInput): List<FieldError> {
+    val errors = mutableListOf<FieldError>()
+    if (!input.areaCm2.isPositiveFinite()) errors += FieldError("areaCm2", "Vessel area must be greater than 0.")
+    errors += validateCellLine(input.cellLine)
+    // No upper limit (Q22c).
+    if (!input.targetConfluence.isPositiveFinite()) {
+        errors += FieldError("targetConfluence", "Target confluence must be greater than 0 %.")
+    }
+    errors += validateHours(input.hours)
+    // Zero is an error: the split ratio would be 0 (Q22b).
+    input.currentCells?.let {
+        if (!it.isPositiveFinite()) errors += FieldError("currentCells", "Current cell number must be greater than 0.")
+    }
+    return errors
+}
+
+/** Spec §1.3 backward mode. */
+fun planPassageBackward(input: PassageBackwardInput): PassagePlan {
+    val errors = validatePassageBackward(input)
+    require(errors.isEmpty()) { "Invalid input: $errors" }
+    val line = input.cellLine
+    val targetCells = input.targetConfluence * line.confluentDensityPerCm2 * input.areaCm2
+    // No growth before the lag ends, so t ≤ lag seeds the target itself (Q10).
+    val n0 = if (input.hours <= line.lagH) {
+        targetCells
+    } else {
+        targetCells / 2.0.pow((input.hours - line.lagH) / line.doublingTimeH)
+    }
+
+    val warnings = mutableListOf<String>()
+    // The predicted confluence at the target time is the target itself.
+    if (input.targetConfluence > NEAR_CONFLUENCE_LIMIT) warnings += NEAR_CONFLUENCE_WARNING
+    belowMinSeedingWarning(n0 / input.areaCm2, line)?.let { warnings += it }
+    if (input.hours < line.lagH) warnings += beforeLagWarning(input.hours, line.lagH)
+    return PassagePlan(
+        targetCells = targetCells,
+        n0 = n0,
+        splitRatio = input.currentCells?.let { it / n0 },
+        warnings = warnings
+    )
+}
 
 /** "Growth slows near confluence; prediction overestimates." (exact text, spec §1.3) */
 const val NEAR_CONFLUENCE_WARNING = "Growth slows near confluence; prediction overestimates."
+
+/** Predicted confluence above this fraction (90 %) triggers [NEAR_CONFLUENCE_WARNING]. */
+private const val NEAR_CONFLUENCE_LIMIT = 0.9
+
+private fun beforeLagWarning(hours: Double, lagH: Double): String =
+    "Time (${plainNumber(hours)} h) is shorter than the lag after seeding (${plainNumber(lagH)} h): " +
+        "no growth is predicted."
+
+/** Hours from now: zero is valid (Q22b). */
+private fun validateHours(hours: Double): List<FieldError> =
+    if (hours >= 0.0 && hours.isFinite()) emptyList() else listOf(FieldError("hours", "Time must be 0 h or more."))
 
 // ---------------------------------------------------------------------------
 // 1.4 Doubling time
@@ -255,7 +526,56 @@ const val NEAR_CONFLUENCE_WARNING = "Growth slows near confluence; prediction ov
  * @throws IllegalArgumentException unless n1 > 0, n2 > n1 and deltaHours > 0
  *   (see [validateDoublingTime]).
  */
-fun doublingTime(n1: Double, n2: Double, deltaHours: Double): Double = TODO()
+fun doublingTime(n1: Double, n2: Double, deltaHours: Double): Double {
+    val errors = validateDoublingTime(n1, n2, deltaHours)
+    require(errors.isEmpty()) { "Invalid input: $errors" }
+    return deltaHours * ln(2.0) / ln(n2 / n1)
+}
 
 /** Field names: "n1", "n2", "deltaHours". */
-fun validateDoublingTime(n1: Double, n2: Double, deltaHours: Double): List<FieldError> = TODO()
+fun validateDoublingTime(n1: Double, n2: Double, deltaHours: Double): List<FieldError> {
+    val errors = mutableListOf<FieldError>()
+    if (!n1.isPositiveFinite()) errors += FieldError("n1", "First cell count must be greater than 0.")
+    // N2 ≤ N1 is an error on n2 (Q11).
+    if (!n2.isPositiveFinite()) {
+        errors += FieldError("n2", "Second cell count must be greater than 0.")
+    } else if (n1.isPositiveFinite() && n2 <= n1) {
+        errors += FieldError("n2", "Second cell count must be greater than the first.")
+    }
+    if (!deltaHours.isPositiveFinite()) errors += FieldError("deltaHours", "Time between counts must be greater than 0.")
+    return errors
+}
+
+// ---------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------
+
+private fun Double.isPositiveFinite(): Boolean = this > 0.0 && this.isFinite()
+
+/** Every error in a cell line is reported on "cellLine" (Q22a). */
+private fun validateCellLine(line: CellLine): List<FieldError> {
+    val errors = mutableListOf<FieldError>()
+    if (!line.doublingTimeH.isPositiveFinite()) {
+        errors += FieldError("cellLine", "Cell line doubling time must be greater than 0.")
+    }
+    if (!(line.lagH >= 0.0 && line.lagH.isFinite())) {
+        errors += FieldError("cellLine", "Cell line lag must be 0 h or more.")
+    }
+    if (!line.confluentDensityPerCm2.isPositiveFinite()) {
+        errors += FieldError("cellLine", "Cell line confluent density must be greater than 0.")
+    }
+    line.minSeedingDensityPerCm2?.let {
+        if (!(it >= 0.0 && it.isFinite())) {
+            errors += FieldError("cellLine", "Cell line minimum seeding density must be 0 or more.")
+        }
+    }
+    return errors
+}
+
+/** A warning when [densityPerCm2] is below the line's minimum seeding density, if it has one. */
+private fun belowMinSeedingWarning(densityPerCm2: Double, line: CellLine): String? {
+    val min = line.minSeedingDensityPerCm2 ?: return null
+    if (densityPerCm2 >= min) return null
+    return "Seeding density (${formatSci(densityPerCm2)} cells/cm²) is below the minimum seeding density " +
+        "of ${line.name} (${formatSci(min)} cells/cm²)."
+}
