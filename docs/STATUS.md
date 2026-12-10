@@ -20,8 +20,8 @@
 |---|---|---|---|---|
 | calc/aliquot tests | (existing) | merged | | Already done: 52 tests in `calc/src/commonTest` |
 | calc/aliquot implementation | (existing) | merged | | |
-| calc/common tests | T-common | todo | | |
-| calc/common implementation | I-common | todo | T-common | |
+| calc/common tests | T-common | merged (red: 94 tests) | | |
+| calc/common implementation | I-common | in progress | | |
 | calc/cells tests | T-cells | todo | | |
 | calc/compounds tests | T-compounds | todo | | |
 | calc/protein golden tests | T-protein | todo | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
