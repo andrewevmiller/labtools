@@ -223,8 +223,11 @@ class AliquotUiFlowTest {
         launchApp()
         enterCase1()
         calculate()
+        // "editInputs" sits in the fixed header above the scrolling column, so it
+        // is always on screen and has no scrollable parent to scroll within.
         listOf("copy", "share", "savePreset", "editInputs").forEach { tag ->
-            val node = rule.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode()
+            val target = rule.onNodeWithTag(tag)
+            val node = (if (tag == "editInputs") target else target.performScrollTo()).fetchSemanticsNode()
             assertTrue("$tag is not clickable", hasClickAction().matches(node))
             val heightDp = node.size.height / node.layoutInfo.density.density
             assertTrue("$tag is only ${heightDp}dp tall", heightDp >= 48f)
