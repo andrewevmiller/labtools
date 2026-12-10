@@ -22,7 +22,9 @@ Edit only the paths you own. Shared files (root Gradle files, `settings.gradle.k
 | `calc/compounds/` | `:calc:compounds` | T-compounds / I-compounds |
 | `calc/protein/` | `:calc:protein` | T-protein (also `docs/reference/golden/`) / I-protein |
 | `calc/western/` | `:calc:western` | T-western / I-western |
-| `core/ui/`, `data/`, `feature/<x>/` | Phase 2–3 | UI-kit, Data, F-x |
+| `core/ui/` | `:core:ui` | UI-kit (Phase 2) |
+| `data/` | `:data` | Data (Phase 2) |
+| `feature/<x>/` | Phase 3 | F-x |
 | `app/` | `:app` | Integrator (navigation graph: lead) |
 
 ## Calculation modules (`calc/`)
@@ -72,6 +74,12 @@ Whole build, including the Android app and lint:
 This Mac has no Xcode, so the root build skips the iOS link and simulator-test tasks here (it prints "No Xcode found"). CI's macOS job runs them.
 
 A `local.properties` with `sdk.dir=/Users/amiller4/Library/Android/sdk` is needed for anything that includes `:app`. Git ignores it, so copy it into a fresh worktree.
+
+## Android modules (`core/ui`, `data`, later `feature/*`)
+
+- Kotlin + Jetpack Compose + Material 3, minSdk 26, compileSdk 36. The existing app's look is the "Contact Sheet" design system in `app/src/main/kotlin/com/example/cellaliquot/ui/ContactSheet.kt`. New UI follows it.
+- Unit and UI tests run on the JVM with Robolectric (`./gradlew :core:ui:testDebugUnitTest`, `:data:testDebugUnitTest`). Annotate Robolectric test classes with `@RunWith(RobolectricTestRunner::class)` and `@Config(sdk = [35])`. There's no emulator on this Mac, so instrumented tests (`connectedAndroidTest`) run only in CI.
+- Calculation code lives in `calc/`; Android modules call it and never re-implement it. Parse and format numbers with `:calc:common`.
 
 ## Status and questions
 

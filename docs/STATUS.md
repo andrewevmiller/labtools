@@ -37,8 +37,8 @@
 
 | Workstream | Owner | State |
 |---|---|---|
-| core/ui kit | UI-kit | todo |
-| data layer | Data | todo |
+| core/ui kit | UI-kit | in progress |
+| data layer | Data | in progress |
 | feature screens (×5) | F-x | todo |
 | app shell, handoffs, export | Integrator | todo |
 | verification | Verifier | todo |

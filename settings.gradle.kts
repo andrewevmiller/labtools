@@ -25,6 +25,12 @@ rootProject.name = "CellAliquotCalculator"
 include(":calc")
 include(":calc:common", ":calc:cells", ":calc:compounds", ":calc:protein", ":calc:western")
 
-// :app is the Android UI. It needs the Android SDK; set INCLUDE_APP=false to
+// Android modules. They need the Android SDK; set INCLUDE_APP=false to
 // build and test only the calc modules on a machine without one.
-if (System.getenv("INCLUDE_APP") != "false") include(":app")
+//   :core:ui   shared Compose components (SciNumberField, QuantityField, PlateGrid, …)
+//   :data      Room libraries and runs, DataStore settings, seed data
+//   :app       the app shell
+if (System.getenv("INCLUDE_APP") != "false") {
+    include(":core:ui", ":data")
+    include(":app")
+}
