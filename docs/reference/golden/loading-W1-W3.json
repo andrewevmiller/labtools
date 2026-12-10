@@ -1,0 +1,109 @@
+{
+  "_provenance": {
+    "source": "docs/reference/BSA_Standard_Curve_Calculator_v4.4.xlsx (read-only; formulas read from its XML with Python's zipfile/xml.etree)",
+    "expected_values": "The 'spec' values are copied from docs/specs/labtools-module-specs.md §3.5, which says they come from recalculating the workbook.",
+    "not_recalculated": "No new scenario was recalculated in the workbook: LibreOffice/Excel isn't available, and nothing was installed. The workbook as saved has no plate data (Setup!B26 = 0, status 'CHECK: no plate readings …'), so its cached values only confirm the default standards' display columns (Setup!D36:G46) and the empty-state outputs.",
+    "full_precision": "'full_precision' values are the spec §3.0/§3.1 formulas, checked cell by cell against the workbook's formulas, evaluated in IEEE double by T-protein. They agree with every spec value to within 1e-6 relative. They are a cross-check, not a workbook recalculation.",
+    "tolerance": "W1–W3 compare at the precision the spec shows (±0.0005 for 3-decimal values); strings exact.",
+    "author": "T-protein"
+  },
+  "W1": {
+    "inputs": {
+      "samples": [
+        {
+          "name": "A",
+          "ugPerUl": 2.0,
+          "gel": null
+        },
+        {
+          "name": "B",
+          "ugPerUl": 3.0,
+          "gel": null
+        }
+      ],
+      "settings": "defaults"
+    },
+    "expected": {
+      "A": {
+        "lysateUl": 10.0,
+        "waterUl": 3.0,
+        "totals_x5": {
+          "lysateUl": 50,
+          "waterUl": 15,
+          "totalUl": 100
+        }
+      },
+      "B": {
+        "lysateUl": 6.667,
+        "waterUl": 6.333
+      }
+    }
+  },
+  "W2": {
+    "inputs": {
+      "samples": [
+        {
+          "name": "A",
+          "ugPerUl": 2.0,
+          "gel": 1
+        },
+        {
+          "name": "B",
+          "ugPerUl": 3.0,
+          "gel": 1
+        },
+        {
+          "name": "C",
+          "ugPerUl": 1.0,
+          "gel": 1
+        }
+      ],
+      "settings": "defaults"
+    },
+    "expected": {
+      "C": {
+        "maxLoadableUg": 13,
+        "lysateUl": 13,
+        "waterUl": 0,
+        "status": "Below target: lane holds only 13.0 µg"
+      },
+      "gelMinUg": 13,
+      "loadVolUl": {
+        "A": 13.0,
+        "B": 13.0,
+        "C": 20.0
+      }
+    }
+  },
+  "W3": {
+    "inputs": {
+      "samples": [
+        {
+          "name": "Hi",
+          "ugPerUl": 15.0,
+          "gel": null
+        }
+      ],
+      "settings": "defaults (minPipetteUl 2)"
+    },
+    "expected": {
+      "lysateUl": 1.333,
+      "status": "OK",
+      "warnings": "exactly one, mentioning dilution (text open: docs/QUESTIONS.md Q19)"
+    },
+    "note": "App addition, not in the workbook."
+  },
+  "summary_messages": {
+    "no samples": "No quantified samples yet – complete Setup and the Plate Map.",
+    "W1 with Adjust = Yes": "Target of 20 µg per lane is achievable for every sample.",
+    "W1 with target 12.5, Adjust = No": "Adjust is off: each sample is at 12.5 µg, or the most its lane holds (flagged below). The load volumes equalise each gel.",
+    "W1 with target 12.5, Adjust = Yes": "Target of 12.5 µg per lane is achievable for every sample.",
+    "cell": "Loading!A14"
+  },
+  "no_concentration": {
+    "inputs": "C = 0, −1 or NaN",
+    "status": "No concentration",
+    "computed_fields": null,
+    "cell": "Loading!K17"
+  }
+}

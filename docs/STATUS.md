@@ -24,11 +24,11 @@
 | calc/common implementation | I-common | merged (green: 94/94, 98.3 % lines) | | |
 | calc/cells tests | T-cells | merged (red: 75 tests) | | |
 | calc/compounds tests | T-compounds | merged (red: 56 tests) | | |
-| calc/protein golden tests | T-protein | todo | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
+| calc/protein golden tests | T-protein | merged (red: 76 tests) | | No LibreOffice on this Mac, so no extra recalculated golden cases yet |
 | calc/western tests | T-western | merged (red: 68 tests) | | |
 | calc/cells implementation | I-cells | in progress | | |
 | calc/compounds implementation | I-compounds | in progress | | |
-| calc/protein implementation | I-protein | todo | T-protein tests | |
+| calc/protein implementation | I-protein | in progress | | |
 | calc/western implementation | I-western | in progress | | |
 
 ## Phases 2–5

@@ -1,0 +1,184 @@
+{
+  "_provenance": {
+    "source": "docs/reference/BSA_Standard_Curve_Calculator_v4.4.xlsx (read-only; formulas read from its XML with Python's zipfile/xml.etree)",
+    "expected_values": "The 'spec' values are copied from docs/specs/labtools-module-specs.md §3.5, which says they come from recalculating the workbook.",
+    "not_recalculated": "No new scenario was recalculated in the workbook: LibreOffice/Excel isn't available, and nothing was installed. The workbook as saved has no plate data (Setup!B26 = 0, status 'CHECK: no plate readings …'), so its cached values only confirm the default standards' display columns (Setup!D36:G46) and the empty-state outputs.",
+    "full_precision": "'full_precision' values are the spec §3.0/§3.1 formulas, checked cell by cell against the workbook's formulas, evaluated in IEEE double by T-protein. They agree with every spec value to within 1e-6 relative. They are a cross-check, not a workbook recalculation.",
+    "tolerance": "1e-6 relative for numbers (1e-9 absolute where the expected value is 0); strings exact.",
+    "author": "T-protein"
+  },
+  "_cell_map": "see scenario-A.json",
+  "scenario": "Loading scenario C: scenario A concentrations, Adjust = No, Vavail = 40 µL",
+  "inputs": {
+    "samples": [
+      {
+        "name": "Ctrl",
+        "ugPerUl_spec": 1.8313461,
+        "ugPerUl_full_precision": 1.8313460935048635,
+        "gel": 1
+      },
+      {
+        "name": "OTX-1",
+        "ugPerUl_spec": 2.4792909,
+        "ugPerUl_full_precision": 2.479290869155946,
+        "gel": 1
+      },
+      {
+        "name": "OTX-5",
+        "ugPerUl_spec": 1.2477251,
+        "ugPerUl_full_precision": 1.2477251333542516,
+        "gel": 2
+      },
+      {
+        "name": "Dilute",
+        "ugPerUl_spec": 0.5629118,
+        "ugPerUl_full_precision": 0.5629118293065577,
+        "gel": 2
+      }
+    ],
+    "settings": {
+      "targetUg": 20,
+      "replicates": 5,
+      "finalVolUl": 20,
+      "ldsUl": 5,
+      "reducingAgentUl": 2,
+      "availableLysateUl": 40,
+      "adjustToLowest": false
+    }
+  },
+  "spec_summary": {
+    "roomUl": 13,
+    "laneCapacityUl": 8,
+    "lowestSample": "Dilute",
+    "lowestConcUgPerUl": 0.5629118,
+    "proteinPerLaneUg": 20,
+    "message": "Adjust is off: each sample is at 20 µg, or the most its lane holds (flagged below). The load volumes equalise each gel."
+  },
+  "spec_rows": [
+    {
+      "name": "Ctrl",
+      "usedUg": 14.650769,
+      "lysateUl": 8,
+      "waterUl": 5,
+      "status": "Below target: lane holds only 14.65 µg",
+      "gelMinUg": 14.650769,
+      "loadVolUl": 20.0
+    },
+    {
+      "name": "OTX-1",
+      "usedUg": 19.834327,
+      "lysateUl": 8,
+      "waterUl": 5,
+      "status": "Below target: lane holds only 19.83 µg",
+      "gelMinUg": 14.650769,
+      "loadVolUl": 14.773144
+    },
+    {
+      "name": "OTX-5",
+      "usedUg": 9.981801,
+      "lysateUl": 8,
+      "waterUl": 5,
+      "status": "Below target: lane holds only 9.98 µg",
+      "gelMinUg": 4.503295,
+      "loadVolUl": 9.02301
+    },
+    {
+      "name": "Dilute",
+      "usedUg": 4.503295,
+      "lysateUl": 8,
+      "waterUl": 5,
+      "status": "Below target: lane holds only 4.5 µg",
+      "gelMinUg": 4.503295,
+      "loadVolUl": 20.0
+    }
+  ],
+  "full_precision": {
+    "roomUl": 13.0,
+    "laneCapacityUl": 8.0,
+    "lowestSample": "Dilute",
+    "lowestConcUgPerUl": 0.5629118293065577,
+    "proteinPerLaneUg": 20.0,
+    "rows": [
+      {
+        "name": "Ctrl",
+        "ugPerUl": 1.8313460935048635,
+        "gel": 1,
+        "volForTargetUl": 10.92092863873897,
+        "maxLoadableUg": 14.650768748038908,
+        "usedUg": 14.650768748038908,
+        "lysateUl": 8.0,
+        "waterUl": 5.0,
+        "totals": {
+          "lysateUl": 40.0,
+          "waterUl": 25.0,
+          "ldsUl": 25.0,
+          "reducingAgentUl": 10.0,
+          "totalUl": 100.0
+        },
+        "gelMinUg": 14.650768748038908,
+        "loadVolUl": 20.0,
+        "loadedUg": 14.650768748038908
+      },
+      {
+        "name": "OTX-1",
+        "ugPerUl": 2.479290869155946,
+        "gel": 1,
+        "volForTargetUl": 8.066822755173067,
+        "maxLoadableUg": 19.83432695324757,
+        "usedUg": 19.83432695324757,
+        "lysateUl": 8.0,
+        "waterUl": 5.0,
+        "totals": {
+          "lysateUl": 40.0,
+          "waterUl": 25.0,
+          "ldsUl": 25.0,
+          "reducingAgentUl": 10.0,
+          "totalUl": 100.0
+        },
+        "gelMinUg": 14.650768748038908,
+        "loadVolUl": 14.773144339682338,
+        "loadedUg": 14.650768748038908
+      },
+      {
+        "name": "OTX-5",
+        "ugPerUl": 1.2477251333542516,
+        "gel": 2,
+        "volForTargetUl": 16.029171381868476,
+        "maxLoadableUg": 9.981801066834013,
+        "usedUg": 9.981801066834013,
+        "lysateUl": 8.0,
+        "waterUl": 5.0,
+        "totals": {
+          "lysateUl": 40.0,
+          "waterUl": 25.0,
+          "ldsUl": 25.0,
+          "reducingAgentUl": 10.0,
+          "totalUl": 100.0
+        },
+        "gelMinUg": 4.503294634452462,
+        "loadVolUl": 9.023010184835908,
+        "loadedUg": 4.503294634452462
+      },
+      {
+        "name": "Dilute",
+        "ugPerUl": 0.5629118293065577,
+        "gel": 2,
+        "volForTargetUl": 35.529542920847284,
+        "maxLoadableUg": 4.503294634452462,
+        "usedUg": 4.503294634452462,
+        "lysateUl": 8.0,
+        "waterUl": 5.0,
+        "totals": {
+          "lysateUl": 40.0,
+          "waterUl": 25.0,
+          "ldsUl": 25.0,
+          "reducingAgentUl": 10.0,
+          "totalUl": 100.0
+        },
+        "gelMinUg": 4.503294634452462,
+        "loadVolUl": 20.0,
+        "loadedUg": 4.503294634452462
+      }
+    ]
+  }
+}
