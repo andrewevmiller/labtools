@@ -185,6 +185,27 @@ class AliquotUiFlowTest {
         }
     }
 
+    @Test fun showTheMathRevealsAndHidesTheWorking() {
+        launchApp()
+        enterCase1()
+        calculate()
+        rule.onNodeWithTag("workings").assertDoesNotExist()
+        rule.onNodeWithTag("showMath").performScrollTo().performClick()
+        rule.onNodeWithTag("workings").assertExists()
+        // Opening scrolls the working into view: no manual scroll before these checks.
+        rule.waitForIdle()
+        rule.onNodeWithTag("showMath").assertIsDisplayed()
+        rule.onNodeWithTag("workingStep2").assertIsDisplayed()
+        rule.onNodeWithText("Stock to add (C₁V₁ = C₂V₂)").performScrollTo().assertIsDisplayed()
+        // Case 1 with no overage: 24 aliquots, so 10.00 mL of stock in 24.00 mL total.
+        rule.onNodeWithText("= 24 aliquots").assertExists()
+        rule.onNodeWithText("= 10.00 mL").assertExists()
+        rule.onNodeWithText("= 14.00 mL").assertExists()
+        rule.onNodeWithText("HIDE THE MATH").performScrollTo().performClick()
+        rule.onNodeWithTag("workings").assertDoesNotExist()
+        rule.onNodeWithText("SHOW THE MATH").assertExists()
+    }
+
     @Test fun backFromResultsReturnsToInputWithTheFormKept() {
         val vm = launchApp()
         enterCase1()
@@ -225,7 +246,7 @@ class AliquotUiFlowTest {
         calculate()
         // "editInputs" sits in the fixed header above the scrolling column, so it
         // is always on screen and has no scrollable parent to scroll within.
-        listOf("copy", "share", "savePreset", "editInputs").forEach { tag ->
+        listOf("copy", "share", "savePreset", "showMath", "editInputs").forEach { tag ->
             val target = rule.onNodeWithTag(tag)
             val node = (if (tag == "editInputs") target else target.performScrollTo()).fetchSemanticsNode()
             assertTrue("$tag is not clickable", hasClickAction().matches(node))

@@ -1,7 +1,9 @@
 package com.example.cellaliquot.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,18 +11,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.cellaliquot.ResultState
 import com.example.cellaliquot.calc.AliquotPlan
+import com.example.cellaliquot.calc.WORKINGS_ROUNDING_NOTE
+import com.example.cellaliquot.calc.WorkingStep
 import com.example.cellaliquot.calc.caseLabel
 import com.example.cellaliquot.calc.formatCells
 import com.example.cellaliquot.calc.formatFactor
@@ -28,6 +43,7 @@ import com.example.cellaliquot.calc.headline
 import com.example.cellaliquot.calc.maxN
 import com.example.cellaliquot.calc.protocolSteps
 import com.example.cellaliquot.calc.summarize
+import com.example.cellaliquot.calc.workingSteps
 
 @Composable
 fun ResultsScreen(
@@ -116,6 +132,30 @@ fun ResultsScreen(
             }
             SummaryGrid(rows)
 
+            // "Show the math": the working behind the result, hidden until asked for.
+            // A new result closes it again. Opening it scrolls the button to the top
+            // of the screen so the working starts in view rather than below the fold.
+            var showMath by rememberSaveable(input, plan) { mutableStateOf(false) }
+            val mathInView = remember { BringIntoViewRequester() }
+            LaunchedEffect(showMath) {
+                if (showMath) {
+                    withFrameNanos { } // let the panel lay out first
+                    mathInView.bringIntoView()
+                }
+            }
+            Column(
+                Modifier.bringIntoViewRequester(mathInView),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                OutlineButton(
+                    if (showMath) "Hide the math" else "Show the math",
+                    { showMath = !showMath },
+                    Modifier.fillMaxWidth().testTag("showMath")
+                        .semantics { stateDescription = if (showMath) "Expanded" else "Collapsed" }
+                )
+                if (showMath) Workings(workingSteps(plan, input, opts))
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryButton("Copy", onCopy, Modifier.weight(1f).testTag("copy"))
                 OutlineButton("Share", onShare, Modifier.weight(1f).testTag("share"))
@@ -125,5 +165,28 @@ fun ResultsScreen(
             Placemat(Modifier.fillMaxWidth().height(72.dp), seed = 3)
         }
         if (showLabel) BleedLabel(caseLabel(plan))
+    }
+}
+
+/** The working, one quantity per block: what it is, the formula, the numbers, the answer. */
+@Composable
+private fun Workings(steps: List<WorkingStep>) {
+    val c = LocalSheet.current
+    Column(
+        Modifier.fillMaxWidth().border(Hairline, c.hairline).padding(14.dp).testTag("workings"),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        FieldLabel("The math, step by step")
+        steps.forEachIndexed { i, step ->
+            Column(Modifier.testTag("workingStep$i"), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(step.title, style = SheetType.body.copy(fontWeight = FontWeight.Bold), color = c.ink)
+                Text(step.formula, style = SheetType.caption, color = c.inkMuted)
+                Text(step.substitution, style = SheetType.body, color = c.ink)
+                Text("= ${step.result}", style = SheetType.body.copy(fontWeight = FontWeight.Bold), color = c.ink)
+                step.note?.let { Text(it, style = SheetType.caption, color = c.inkMuted) }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(Hairline).background(c.hairline))
+        Text(WORKINGS_ROUNDING_NOTE, style = SheetType.caption, color = c.inkMuted)
     }
 }
