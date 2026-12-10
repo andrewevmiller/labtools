@@ -6,12 +6,12 @@ import com.example.labtools.calc.common.Intermediate
 import com.example.labtools.calc.common.suggestIntermediate
 
 /*
- * Western tab utilities: gel recipe, antibody dilution, buffer scaler
- * (module spec §3.2–3.4). The BSA assay and loading calculator live in
- * :calc:protein.
+ * Western tab utilities: antibody dilution and buffer scaler (module spec
+ * §3.3–3.4). The BSA assay and loading calculator live in :calc:protein.
+ * The §3.2 gel recipe is not built: the user uses precast gels (QUESTIONS U3).
  *
  * CONTRACT (Phase 0). Only the lead changes these signatures. Bodies are
- * implemented by I-western; tests (spec §3.5 W4–W10) by T-western.
+ * implemented by I-western; tests (spec §3.5 W5–W10) by T-western.
  *
  * Units: volumes mL unless the name ends in Ul; mass g; percents are given as
  * percents here (5.0 = 5 %), because recipes are written that way. MW g/mol,
@@ -20,120 +20,6 @@ import com.example.labtools.calc.common.suggestIntermediate
  * Validation: each validateX() returns every hard error; each planning
  * function throws IllegalArgumentException if validateX() would return any.
  */
-
-// ---------------------------------------------------------------------------
-// 3.2 Gel recipe (hand-cast SDS-PAGE). Templates are editable defaults.
-// ---------------------------------------------------------------------------
-
-/** A fixed-volume component of a gel template, per [GelTemplate.baseVolMl]. */
-data class GelComponent(
-    val name: String,
-    val mlPerBase: Double,
-    /** APS and TEMED: listed last, "add immediately before pouring". */
-    val addLast: Boolean = false
-)
-
-/**
- * A gel template. Acrylamide = X / [acrylamideStockPct] × baseVol;
- * water = baseVol − acrylamide − every fixed component.
- */
-data class GelTemplate(
-    val name: String,
-    val baseVolMl: Double,
-    val acrylamideName: String = "30% acrylamide/bis",
-    val acrylamideStockPct: Double = 30.0,
-    val components: List<GelComponent>
-)
-
-/** Spec §3.2 resolving gel, per 10 mL. */
-val DEFAULT_RESOLVING: GelTemplate = GelTemplate(
-    name = "Resolving gel",
-    baseVolMl = 10.0,
-    components = listOf(
-        GelComponent("1.5 M Tris pH 8.8", 2.5),
-        GelComponent("10% SDS", 0.1),
-        GelComponent("10% APS", 0.1, addLast = true),
-        GelComponent("TEMED", 0.004, addLast = true)
-    )
-)
-
-/** Spec §3.2 stacking gel, per 5 mL. */
-val DEFAULT_STACKING: GelTemplate = GelTemplate(
-    name = "Stacking gel",
-    baseVolMl = 5.0,
-    components = listOf(
-        GelComponent("1.0 M Tris pH 6.8", 0.63),
-        GelComponent("10% SDS", 0.05),
-        GelComponent("10% APS", 0.05, addLast = true),
-        GelComponent("TEMED", 0.005, addLast = true)
-    )
-)
-
-data class GelInput(
-    /** Gel %, e.g. 12.0. */
-    val percent: Double,
-    val nGels: Int = 1,
-    val volPerGelMl: Double,
-    val overage: Double = 0.0,
-    val template: GelTemplate = DEFAULT_RESOLVING
-)
-
-data class GelAmount(val name: String, val ml: Double, val addLast: Boolean)
-
-data class GelRecipe(
-    /** nGels × volPerGel × (1 + overage). */
-    val totalMl: Double,
-    /**
-     * Acrylamide first, then the fixed components that are not addLast, then
-     * water, then the addLast ones (APS, TEMED) in template order.
-     */
-    val amounts: List<GelAmount>,
-    val waterMl: Double,
-    /** E.g. the components exceed the total volume (water < 0). */
-    val warnings: List<String>
-)
-
-fun validateGel(input: GelInput): List<FieldError> {
-    val errors = mutableListOf<FieldError>()
-    if (!isPositive(input.percent)) errors += FieldError("percent", "Gel % must be greater than 0.")
-    if (input.nGels < 1) errors += FieldError("nGels", "Number of gels must be at least 1.")
-    if (!isPositive(input.volPerGelMl)) errors += FieldError("volPerGelMl", "Volume per gel must be greater than 0.")
-    if (!isNonNegative(input.overage)) errors += FieldError("overage", "Overage can't be negative.")
-    // The template is editable, so check it too (Q18: nested property names).
-    val t = input.template
-    if (!isPositive(t.baseVolMl)) errors += FieldError("baseVolMl", "Template volume must be greater than 0.")
-    if (!isPositive(t.acrylamideStockPct)) {
-        errors += FieldError("acrylamideStockPct", "Acrylamide stock % must be greater than 0.")
-    }
-    if (t.components.any { !isNonNegative(it.mlPerBase) }) {
-        errors += FieldError("mlPerBase", "Component volumes can't be negative.")
-    }
-    return errors
-}
-
-/** Scales [GelInput.template] linearly to the total volume. */
-fun planGel(input: GelInput): GelRecipe {
-    requireValid(validateGel(input))
-    val t = input.template
-    val totalMl = input.nGels * input.volPerGelMl * (1.0 + input.overage)
-    val scale = totalMl / t.baseVolMl
-    val acrylamideMl = input.percent / t.acrylamideStockPct * totalMl
-    val fixed = t.components.map { GelAmount(it.name, it.mlPerBase * scale, it.addLast) }
-    val waterMl = totalMl - acrylamideMl - fixed.sumOf { it.ml }
-
-    val amounts = buildList {
-        add(GelAmount(t.acrylamideName, acrylamideMl, addLast = false))
-        addAll(fixed.filter { !it.addLast })
-        add(GelAmount(GEL_WATER, waterMl, addLast = false))
-        addAll(fixed.filter { it.addLast })
-    }
-    val warnings = buildList {
-        if (waterMl < 0.0) add("The components exceed the total volume (water < 0). Check the gel % and the template.")
-    }
-    return GelRecipe(totalMl = totalMl, amounts = amounts, waterMl = waterMl, warnings = warnings)
-}
-
-private const val GEL_WATER = "Water"
 
 // ---------------------------------------------------------------------------
 // 3.3 Antibody dilution
@@ -343,9 +229,6 @@ fun scaleRecipe(recipe: BufferRecipe, finalVolMl: Double, concentration: Double 
 
 /** > 0 and finite (NaN fails). */
 private fun isPositive(x: Double): Boolean = x.isFinite() && x > 0.0
-
-/** ≥ 0 and finite (NaN fails). */
-private fun isNonNegative(x: Double): Boolean = x.isFinite() && x >= 0.0
 
 private fun requireValid(errors: List<FieldError>) {
     require(errors.isEmpty()) { errors.joinToString("; ") { "${it.field}: ${it.message}" } }
