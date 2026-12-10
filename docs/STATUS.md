@@ -29,7 +29,7 @@
 | calc/cells implementation | I-cells | in progress | | |
 | calc/compounds implementation | I-compounds | in progress | | |
 | calc/protein implementation | I-protein | in progress | | |
-| calc/western implementation | I-western | in progress | | |
+| calc/western implementation | I-western | merged (green: 68/68, 97.2 % lines) | | |
 
 ## Phases 2–5
 
