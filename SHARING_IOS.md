@@ -14,28 +14,26 @@ Start only when the `ios` job in GitHub Actions is green: the app builds and its
 
 ## 1. One-time prep (all routes)
 
+Already done in `ios/project.yml`:
+
+- **Bundle ID:** `com.andrewevmiller.labtools`. Test targets use the `com.andrewevmiller` prefix.
+- **Version numbers:** `MARKETING_VERSION` 1.0 (shown to testers) and `CURRENT_PROJECT_VERSION` 1 (the build number). Raise the build number for every upload.
+- **Export compliance:** `ITSAppUsesNonExemptEncryption: false`, so App Store Connect won't ask about encryption.
+- **iPhone only:** `TARGETED_DEVICE_FAMILY` is 1. The layout is portrait-only, and iPad uploads would have to support every orientation.
+- **Privacy manifest:** `ios/CellAliquot/PrivacyInfo.xcprivacy` declares the app's `UserDefaults` use (reason `CA92.1`). It collects no data and does no tracking.
+- **Xcode can build the shared module by itself.** The Gradle build step finds JDK 17 even when Xcode is opened from the Dock, and skips the Android app.
+
+What's left for you:
+
 1. **Join the Apple Developer Program** at developer.apple.com/programs. Approval can take a day or two. You don't need this for route C.
-2. **Pick a real bundle ID.** `com.example.cellaliquot` is a placeholder, and Apple won't register it. Use something you own, such as `com.yourlab.labtools`. Change it in `ios/project.yml` under `PRODUCT_BUNDLE_IDENTIFIER`.
-3. **Add your team and version numbers** to the `CellAliquot` target's settings in `ios/project.yml`:
-   ```yaml
-   DEVELOPMENT_TEAM: ABCDE12345      # Xcode → Settings → Accounts → your team's ID
-   MARKETING_VERSION: "1.0"          # the version testers see
-   CURRENT_PROJECT_VERSION: "1"      # build number; raise it for every upload
-   ```
-   Then add these to its `info.properties`:
-   ```yaml
-   CFBundleShortVersionString: $(MARKETING_VERSION)
-   CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-   ITSAppUsesNonExemptEncryption: false   # the app uses no encryption, so this skips the export question
-   ```
-4. **Add a privacy manifest.** The app saves settings with `UserDefaults`, and Apple requires a declared reason for that API. Create `ios/CellAliquot/PrivacyInfo.xcprivacy` declaring `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1`. Without it, App Store Connect can reject the upload.
-5. **Regenerate the project and check that it builds on a phone:**
+2. **Set your team ID.** Once you've joined, put your 10-character team ID in `DEVELOPMENT_TEAM` at the top of `ios/project.yml`. You'll find it in Xcode → Settings → Accounts, or under Membership details on developer.apple.com.
+3. **Regenerate the project and check that it builds on a phone:**
    ```bash
    cd ios && xcodegen && open CellAliquot.xcodeproj
    ```
    Plug in your iPhone, choose it as the run destination, and press Run.
 
-Claude can make the changes in steps 2–4 for you. Just give it the bundle ID and your team ID.
+If an upload email mentions *ITMS-91053* for another API category, add that category to `PrivacyInfo.xcprivacy` with the reason the email gives.
 
 ---
 
@@ -46,7 +44,7 @@ Claude can make the changes in steps 2–4 for you. Just give it the bundle ID a
 2. Fill in the form:
    - **Platform:** iOS.
    - **Name:** "LabTools". If that name is taken on the App Store, use something like "LabTools Aliquot". The name under the icon on the phone stays "LabTools".
-   - **Bundle ID:** the one from prep step 2.
+   - **Bundle ID:** `com.andrewevmiller.labtools` (registered automatically when Xcode first signs with your team, or add it under Certificates, IDs & Profiles → Identifiers).
    - **SKU:** any text, for example `labtools-ios`.
 
 ### Upload a build

@@ -2,13 +2,20 @@
 # then open CellAliquot.xcodeproj.
 name: CellAliquot
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.andrewevmiller
   deploymentTarget:
     iOS: "16.0"
 settings:
   base:
     SWIFT_VERSION: "5.9"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # Signing and release. DEVELOPMENT_TEAM is your Apple team ID
+    # (Xcode → Settings → Accounts → your team). Leave it empty to pick the
+    # team in Xcode instead; that choice is lost the next time xcodegen runs.
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "1.0"        # the version testers see
+    CURRENT_PROJECT_VERSION: "1"    # build number: raise it for every upload
+    TARGETED_DEVICE_FAMILY: "1"     # iPhone only (portrait-only layout)
 targets:
   CellAliquot:
     type: application
@@ -18,11 +25,14 @@ targets:
       path: CellAliquot/Info.plist
       properties:
         CFBundleDisplayName: LabTools
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.cellaliquot
+        PRODUCT_BUNDLE_IDENTIFIER: com.andrewevmiller.labtools
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Built by Gradle from the shared Kotlin module (calc/).
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../calc/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
@@ -32,6 +42,15 @@ targets:
       - name: Build shared Kotlin (AliquotCalc.framework)
         basedOnDependencyAnalysis: false
         script: |
+          # Xcode does not see your shell's environment: find JDK 17 and
+          # build only the shared module (the Android app is not needed here).
+          if [ -z "$JAVA_HOME" ]; then
+            for j in /opt/homebrew/opt/openjdk@17 /usr/local/opt/openjdk@17; do
+              if [ -d "$j/libexec/openjdk.jdk/Contents/Home" ]; then export JAVA_HOME="$j/libexec/openjdk.jdk/Contents/Home"; break; fi
+            done
+          fi
+          if [ -z "$JAVA_HOME" ]; then export JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null)"; fi
+          export INCLUDE_APP=false
           cd "$SRCROOT/.."
           ./gradlew :calc:embedAndSignAppleFrameworkForXcode
   CellAliquotTests:
