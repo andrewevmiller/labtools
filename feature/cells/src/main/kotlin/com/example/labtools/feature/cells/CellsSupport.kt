@@ -101,7 +101,7 @@ internal fun seedingSteps(input: SeedingInput, plan: SeedingPlan, label: String?
                 } else {
                     listOf(
                         plain("Not enough stock for $wells wells. The stock seeds "),
-                        bold("${plan.maxWells} wells"), plain(" at this amount."),
+                        bold(if (plan.maxWells == 1) "1 well" else "${plan.maxWells} wells"), plain(" at this amount."),
                     )
                 }
             )

@@ -40,6 +40,8 @@ data class SplitForm(
     val resuspended: QuantityEntry<VolumeUnit> = QuantityEntry("10", VolumeUnit.ML),
     val ratioN: String = "5",
     val destVesselId: Long? = null,
+    /** The vessel last picked to fill the source area; the area stays editable. */
+    val sourceVesselId: Long? = null,
     val destArea: String = "75",
     val destVol: QuantityEntry<VolumeUnit> = QuantityEntry("15", VolumeUnit.ML),
     val stockConc: SciEntry = SciEntry("1.2", "6"),
@@ -53,6 +55,7 @@ data class SplitUiState(
     val form: SplitForm,
     val vesselOptions: List<Pair<Long, String>>,
     val selectedDestLabel: String,
+    val selectedSourceLabel: String = "Choose to fill the area",
     val errors: Map<String, String> = emptyMap(),
     val outcome: SplitOutcome? = null,
 )
@@ -96,7 +99,7 @@ class SplitViewModel(private val vesselDao: VesselDao) : ViewModel() {
     /** Fills the source area from a vessel (the source is any vessel the user holds). */
     fun selectSource(id: Long) {
         val v = vessels.value.firstOrNull { it.id == id } ?: return
-        form.update { it.copy(sourceArea = plainNumber(v.areaCm2)) }
+        form.update { it.copy(sourceVesselId = id, sourceArea = plainNumber(v.areaCm2)) }
     }
 }
 
@@ -172,6 +175,7 @@ internal fun computeSplit(f: SplitForm, vessels: List<VesselEntity>): SplitUiSta
         form = f,
         vesselOptions = options,
         selectedDestLabel = dest?.name ?: "Choose a vessel",
+        selectedSourceLabel = vessels.firstOrNull { it.id == f.sourceVesselId }?.name ?: "Choose to fill the area",
         errors = errors,
         outcome = outcome,
     )

@@ -113,7 +113,7 @@ fun SplitScreen(
         }
         PickerField(
             label = "Source vessel (fills the area)",
-            selectedLabel = "Choose to fill the area",
+            selectedLabel = state.selectedSourceLabel,
             options = state.vesselOptions,
             onSelect = vm::selectSource,
             tag = "sourceVessel",

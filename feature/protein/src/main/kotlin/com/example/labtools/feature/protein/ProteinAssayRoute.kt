@@ -1,5 +1,6 @@
 package com.example.labtools.feature.protein
 
+import com.example.labtools.core.ui.kickerCase
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -352,7 +353,8 @@ private fun MethodsScreen(state: ProteinUiState) {
     val settings = state.derived.assayInput.settings
     val fit = a.fit
     val s = a.samples.firstOrNull()
-    val bsaStd = a.standards.firstOrNull { it.used }
+    // The first used standard with BSA in it: S0 (0 µL) would show "1 × 0 = 0".
+    val bsaStd = a.standards.firstOrNull { it.used && (it.bsaVolUl ?: 0.0) > 0.0 } ?: a.standards.firstOrNull { it.used }
     ScreenColumn(seed = 79) {
         KickerRow("Methods")
         Text(
@@ -402,7 +404,7 @@ private fun MethodsScreen(state: ProteinUiState) {
 private fun MethodBlock(title: String, formula: String, example: String) {
     val c = LocalSheet.current
     Column(Modifier.fillMaxWidth().border(Hairline, c.hairline).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title.uppercase(), style = SheetType.kicker, color = c.ink)
+        Text(title.kickerCase(), style = SheetType.kicker, color = c.ink)
         Text(formula, style = SheetType.body, color = c.ink)
         Text("Example: $example", style = SheetType.caption, color = c.inkMuted, modifier = Modifier.testTag("example_$title"))
     }
