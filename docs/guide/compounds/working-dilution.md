@@ -18,7 +18,7 @@ Inputs:
 |---|---|
 | V1 (solved) | 10.0 µL |
 | Diluent (V2 − V1) | 9.990 mL |
-| Final vehicle | 0.1% |
+| Final vehicle | 0.10 % |
 
 The app displays the final vehicle as 0.10 %. The protocol reads: "Add 10.0 µL of the 10.0 mM stock to 9.990 mL of diluent, to a final volume of 10.000 mL (10.0 µM)."
 
@@ -39,9 +39,9 @@ Inputs:
 | Transfer of intermediate | 10 µL |
 | Diluent to final volume | 9.990 mL |
 | Final vehicle (intermediate in solvent) | 0.10% |
-| Final vehicle (intermediate in aqueous diluent) | 0.01% |
+| Final vehicle (intermediate in aqueous diluent) | 0.01 % |
 
-The app displays the vehicle as 0.10 % and 0.01 %. With the solvent intermediate, the intermediate is all solvent, so the 10 µL transfer carries 10 µL of solvent into 10 mL. With the aqueous intermediate, only the 10 µL of stock carries solvent.
+The app displays the vehicle as 0.10 % and 0.01 %. With the solvent intermediate, the intermediate is all solvent, so the 10 µL transfer carries 10 µL of solvent into 10 mL. With the aqueous intermediate, the 10 µL transfer holds only 1 µL of stock, so only 1 µL of DMSO reaches the 10 mL (0.01 %).
 
 ![Intermediate dilution with the solvent diluent](../img/compounds/working-dilution-intermediate.png)
 

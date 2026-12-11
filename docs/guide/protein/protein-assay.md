@@ -1,13 +1,13 @@
 # BSA protein assay
 
-Use this to turn a BCA or Bradford plate into a protein concentration for each of your lysates. You paste the 96 readings, the app fits a standard curve through your BSA standards, and it works out µg/µL for each sample. The math is a port of your `BSA_Standard_Curve_Calculator_v4.4.xlsx` workbook, and the app gives the same numbers as that workbook. When the results are ready, send them to [Loading](loading.md).
+Use this to turn a BCA or Bradford plate into a protein concentration for each of your lysates. You paste the 96 readings, the app fits a standard curve through your BSA standards, and it works out µg/µL for each sample. The math is a port of your `BSA_Standard_Curve_Calculator_v4.4.xlsx` workbook, and its results agree with the expected values for a reference plate. Those values have not yet been recalculated in the workbook itself; see [How the results are checked](../accuracy.md). When the results are ready, send them to [Loading](loading.md).
 
 ![The Results tab for the worked example, with Ctrl, OTX-1, OTX-5 and Dilute](../img/protein/protein-results.png)
 
 ## Worked example
 
 <!-- example: B6 -->
-A BSA plate with five standards (0 to 12 µL of 1 µg/µL BSA, in triplicate), three empty wells for the blank, and four samples in triplicate (Ctrl, OTX-1, OTX-5, Dilute). Water added to each sample is 4 µL, so the dilution factor is 2. Ctrl is one of the samples, on gel 1.
+A BSA plate with five standards in triplicate (S0 to S4: 0 to 8 µL of 1 µg/µL BSA). A sixth standard, S5 (12 µL), is on the plate, but its three wells are excluded, so the curve doesn't use it. The plate also has three empty wells for the blank, and four samples in triplicate (Ctrl, OTX-1, OTX-5, Dilute). Water added to each sample is 4 µL, so the dilution factor is 2. Ctrl is one of the samples, on gel 1.
 
 Ctrl, from the Results tab:
 
@@ -48,7 +48,7 @@ The Setup tab holds the settings, the standards, the sample dilution, and the sa
 |---|---|---|
 | Experiment name | | Names the run when you save it. |
 | Reagent per standard well | mL | Used only to show the in-well concentration. Default 0.2. |
-| BSA source Csrc | µg/µL | Concentration of your BSA stock. Required. There is no default in the status, so a blank value gives a CHECK. |
+| BSA source Csrc | µg/µL | Concentration of your BSA stock. Required, with no default. If it is blank, the status shows CHECK. |
 | Volume loaded per sample well Vload | µL | The volume of diluted lysate in each sample well. Default 4. |
 | Flag below | µg/µL | Default 1. |
 | Flag above | µg/µL | Default 3. |

@@ -26,7 +26,6 @@ Same idea in a 6-well plate: 6 wells, 2 × 10⁴ cells/cm², 2 mL per well, no o
 
 | Result | Value |
 |---|---|
-| Result | Insufficient |
 | Max wells | 1 |
 
 With 2 mL of stock you can seed one well, not six. The screen does not print the word "Insufficient". Instead it shows the insufficient table: cells per well, cells needed (1.14 × 10⁶), cells available (2.00 × 10⁵) and max wells (1). The protocol says there is not enough stock for the wells you entered.

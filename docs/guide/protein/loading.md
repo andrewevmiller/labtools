@@ -149,3 +149,7 @@ The app shows the values to 6 decimal places in the per-sample table and 3 in th
 - The volumes are for the defaults in your workbook unless you change them. Check LDS and reducing agent volumes against your protocol.
 - The only pipetting check is the lysate volume against the minimum pipetting volume (see the warnings table).
 - The heating step is shown as a reminder. The app does not time it.
+
+## Dark theme
+
+The app follows the phone's light or dark setting. This page has no dark-theme screenshot; see the [protein assay](protein-assay.md#dark-theme) for how the dark theme looks.

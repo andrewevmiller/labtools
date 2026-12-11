@@ -4,7 +4,7 @@ The compound library keeps the compounds you work with: each one's batch MW, pur
 
 ![Compound library with two example compounds](../img/compounds/compound-library-list.png)
 
-The same screen in dark theme:
+The compound library in the dark theme, here with one compound:
 
 ![Compound library in dark theme](../img/compounds/compound-library-dark.png)
 

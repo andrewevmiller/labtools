@@ -32,6 +32,7 @@ A stock of 5 × 10⁵ cells/mL, 20 mL in total. You want 2 × 10⁶ cells/mL in 
 ## Inputs
 
 ![The cell aliquot input screen with the worked example filled in](img/app/aliquot-inputs.png)
+
 | Field | Unit | Notes |
 |---|---|---|
 | Stock concentration | cells/mL | Two boxes: the number (mantissa) and the power of ten (exponent). The app shows it as `× 10` with a small box for the exponent. Enter `2.4` and `6` for 2.4 × 10⁶. |
@@ -111,3 +112,7 @@ Volumes are in mL and cell numbers are cells, with full precision inside the cal
 - It does not read a hemocytometer or counter image.
 - The Concentrate case assumes the spin-down loss you set. The real loss varies, so recount.
 - Settings (minimum pipetting volume, display precision, spin-down loss and the cell aliquot overage) apply to this tool. See [Basics](basics.md#settings).
+
+## Dark theme
+
+The app follows the phone's light or dark setting. This page has no dark-theme screenshot; see the [protein assay](protein/protein-assay.md#dark-theme) for how the dark theme looks.

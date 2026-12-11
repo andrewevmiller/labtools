@@ -54,7 +54,7 @@ Water fills the rest of the final volume after the liquids.
 ## Results
 The result table lists each component with its amount: grams for solids, mL for liquids. Water is the last row. The protocol lists the steps in order: weigh the solids, measure the liquids, dissolve the solids in part of the water, add the liquids, then bring the volume up with water.
 
-Amounts are shown to three decimals in grams. Millilitres are shown to three decimals below 100 mL, and as whole millilitres from 100 mL up. The protocol title shows the final volume, for example "1× TBST: 1000 mL".
+Amounts are shown to three decimals in grams. Millilitres below 100 mL are shown with one to three decimals, without trailing zeros (for example 1.0 mL or 2.25 mL). From 100 mL up they are shown as whole millilitres (899 mL). The protocol title shows the final volume, for example "1× TBST: 1000 mL".
 
 When n is not 1, the protocol adds a line that says the recipe is an n× stock and every amount is multiplied by it.
 

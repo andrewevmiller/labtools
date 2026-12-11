@@ -24,7 +24,7 @@ After the code was written, a separate agent reviewed the code and the documents
 - The full build ran with no failures across all unit tests.
 - Every row in the spec's test tables had a test.
 - The calculation code used no Android-only functions, so the same code runs on both phones.
-- Several findings were fixed, and the rest were recorded as minor.
+- Several findings were fixed, and the rest were recorded as minor. The one major finding, that the workbook itself has not been recalculated, was downgraded to minor and is still open (see the open point above).
 
 ## What was not checked on the bench
 - The screens were not tested on a real phone. The Android screen tests that run on an emulator were compiled but not run in the verification. The project's continuous-integration run executes them.

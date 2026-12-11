@@ -75,3 +75,27 @@ Terms as the app uses them. Units are shown as the app shows them.
 **Supernatant.** The liquid left above the pellet after spinning down. You remove it before you resuspend the cells.
 
 **Viability.** The share of cells that are alive, as a percentage. If you set it, the calculation uses only the live cells.
+
+## Protein and western terms
+
+**BCA and Bradford.** Two colour assays for total protein. Both give an OD that rises with the amount of protein, which the [protein assay](protein/protein-assay.md) turns into µg/µL using a BSA standard curve.
+
+**Csrc.** The concentration of your BSA stock, in µg/µL. Each standard's mass is Csrc × its BSA volume.
+
+**DF (dilution factor).** How much the sample was diluted before it went on the plate: (Vinit + Vsw) / Vinit.
+
+**Vinit.** The volume of lysate you put into the dilution, in µL.
+
+**Vsw.** The water added to the lysate before plating, in µL. Blank means 0.
+
+**Vload.** The volume of diluted sample loaded in each plate well, in µL.
+
+**LDS sample buffer.** The loading buffer added to each lane's lysate before it goes on the gel. The [Loading](protein/loading.md) tool treats it as a fixed volume per lane.
+
+**Ladder.** A lane of proteins of known sizes, run beside your samples to read off band sizes.
+
+**Mmax.** The most protein a lane can hold for a sample: its concentration × the lysate volume that fits in the lane.
+
+**Mused.** The protein actually loaded per lane: the target, or less if the lane can't hold it (and, with "Adjust to lowest-concentration sample", the same for every sample on the gel).
+
+**TBST.** Tris-buffered saline with Tween-20, the usual wash and antibody buffer for westerns. See [Buffer scaler](western/buffer.md).

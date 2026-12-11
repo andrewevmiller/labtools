@@ -6,9 +6,10 @@ LabTools keeps your data on your phone. It does not have an account, does not sy
 | Data | Where it is kept | How to remove it |
 |---|---|---|
 | Experiment log entries | A database on the phone | Delete entries in the log, or uninstall the app. |
-| Settings and favourites | The app's own storage on the phone | **Reset to defaults** in Settings, or uninstall the app. |
-| Presets (cell aliquot) | The app's own storage on the phone | Uninstall the app. |
-| Compound library, cell lines, buffer recipes, assay runs | A database on the phone | Uninstall the app. |
+| Settings | The app's own storage on the phone | **Reset to defaults** in Settings, or uninstall the app. |
+| Favourites | The app's own storage on the phone | Tap a tool's star again to remove it, or uninstall the app. **Reset to defaults** does not clear favourites. |
+| Presets (cell aliquot) | The app's own storage on the phone | Delete a preset in the cell aliquot tool, or uninstall the app. |
+| Compound library, saved antibodies, buffer recipes, cell lines, assay runs | A database on the phone | Delete a compound, antibody or recipe from its tool ("Delete compound", "Delete saved antibody", "Delete recipe"). Uninstalling the app removes everything. |
 
 On the iPhone app, settings and presets are kept in the app's own preferences on the phone.
 

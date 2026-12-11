@@ -24,7 +24,7 @@ Inputs: dilution 1:5000, 1 membrane, 5 mL per membrane, minimum pipetting volume
 | Result | Value |
 |---|---|
 | Antibody, direct | 1.0 µL |
-| Option A: 1:10 pre-dilution | 10 µL Ab + 90 µL diluent |
+| Option A: pre-dilute (1:10) | 10 µL Ab + 90 µL diluent |
 | Option A: then add | 10 µL of it + 4.990 mL |
 | Option B: raise the total | 10 mL (2 µL) |
 
@@ -83,7 +83,7 @@ The protocol steps show the same amounts. Make the TBST first, with the milk or 
 | The app says | Meaning | What to do |
 |---|---|---|
 | Antibody volume is below the minimum pipette volume: pre-dilute it or raise the total volume. | The antibody volume is less than the minimum pipetting volume from Settings (2 µL by default). | Use Option A (pre-dilute first) or Option B (make a bigger total). |
-| Even a 1:1000 pre-dilution leaves the transfer below the minimum pipette volume. | Even after the suggested pre-dilution, the volume you transfer is still too small. | Make the pre-dilution more dilute, or use Option B. |
+| Even a 1:{F} pre-dilution leaves the transfer below the minimum pipette volume. ({F} is the suggested pre-dilution factor.) | Even after the suggested pre-dilution, the volume you transfer is still too small. | Make the pre-dilution more dilute, or use Option B. |
 | The pre-diluted transfer is larger than the total volume. | The pre-dilution would need more liquid than the total. | Use Option B, or lower the antibody amount. |
 | The dilution 1:N needs N of at least 1. | N is below 1. | Enter N of 1 or more. |
 | Stock concentration must be greater than 0. | The stock is 0 or below. | Enter the stock concentration. |
