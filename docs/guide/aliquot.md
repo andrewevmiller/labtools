@@ -5,7 +5,7 @@ Use this to plan freezing aliquots from a cell stock. Enter the stock's concentr
 ![Cell aliquot results for the worked example](img/app/aliquot-results.png)
 
 ## Worked example
-<!-- example: Aliquot spec section 8, row 1 -->
+<!-- example: aliquot-1 -->
 A stock of 2.4 × 10⁶ cells/mL, 10 mL in total. You want 1 × 10⁶ cells/mL in aliquots of 1 mL. Overage is 0 %, and you want the maximum number of aliquots.
 
 | Result | Value |
@@ -18,8 +18,8 @@ A stock of 2.4 × 10⁶ cells/mL, 10 mL in total. You want 1 × 10⁶ cells/mL i
 | Per tube, medium | 583.3 µL |
 | Dilution factor | 2.4 |
 
-<!-- example: Aliquot spec section 8, row 5 -->
 ## Worked example: stock too dilute (concentrate)
+<!-- example: aliquot-5 -->
 A stock of 5 × 10⁵ cells/mL, 20 mL in total. You want 2 × 10⁶ cells/mL in aliquots of 0.5 mL. Overage is 0 %, spin-down loss is 15 %, and you want 8 aliquots.
 
 | Result | Value |
@@ -30,6 +30,8 @@ A stock of 5 × 10⁵ cells/mL, 20 mL in total. You want 2 × 10⁶ cells/mL in 
 | Resuspend the pellet in | 4.00 mL |
 
 ## Inputs
+
+![The cell aliquot input screen with the worked example filled in](img/app/aliquot-inputs.png)
 | Field | Unit | Notes |
 |---|---|---|
 | Stock concentration | cells/mL | Two boxes: the number (mantissa) and the power of ten (exponent). The app shows it as `× 10` with a small box for the exponent. Enter `2.4` and `6` for 2.4 × 10⁶. |

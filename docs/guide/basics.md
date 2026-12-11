@@ -3,6 +3,8 @@
 These things work the same way in every tool. Read this once, then read the page for the tool you use.
 
 ## The home screen
+
+![The home screen: favourites, then the tools grouped by area](img/app/home.png)
 The home screen lists every tool in four groups: Cells, Compounds, Protein & Western, and Utilities. Each tool is a card with its name and a short description.
 
 **Favourites.** Tap the star on a card to favourite the tool. Favourites move to a Favourites section at the top of the home screen, and they keep their order within the list. Tap the star again to remove it.
@@ -27,6 +29,8 @@ A warning appears in a highlighted card under the result. A warning does not sto
 A **hard error** is different. The app does not calculate and shows a message under the field. Fix the field, then calculate again.
 
 ## Settings
+
+![The Settings screen](img/app/settings.png)
 Open **Settings** from the home screen. Change a value, then tap **Save**. **Reset to defaults** puts every value back. The app says **Settings saved.** when it has stored them.
 
 | Setting | Default | What it does |
@@ -42,6 +46,8 @@ Open **Settings** from the home screen. Change a value, then tap **Save**. **Res
 Each tool also has its own overage and spin-down fields under **Advanced**. They start from these defaults.
 
 ## The experiment log
+
+![The experiment log, newest first](img/app/log-list.png)
 Use **Save to log** on a result to add it to the log. The log is a list of your saved results, newest first. Open **Log** from the home screen.
 
 - Tap an entry to see its date, its inputs, and its protocol text.
@@ -49,6 +55,8 @@ Use **Save to log** on a result to add it to the log. The log is a list of your 
 - **Export CSV** and **Export text** open the share sheet with the whole log. CSV opens in a spreadsheet. The text version is for reading or pasting.
 
 The inputs are stored as text (JSON) and shown as they are stored.
+
+![One log entry, with its inputs, results and protocol](img/app/log-entry.png)
 
 ## Copy and Share
 A protocol is the numbered list of steps the app writes for you. Under the protocol:
