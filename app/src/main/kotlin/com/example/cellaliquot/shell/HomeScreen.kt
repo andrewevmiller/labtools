@@ -114,7 +114,7 @@ private fun ToolCard(
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Text(
-                tool.title, style = SheetType.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                tool.title, style = SheetType.body.copy(fontFamily = com.example.labtools.core.ui.HeadingFamily, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                 color = c.ink, modifier = Modifier.weight(1f).padding(top = 10.dp),
             )
             Box(

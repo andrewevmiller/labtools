@@ -100,12 +100,13 @@ val LightSheet = SheetColors(
 
 val LocalSheet = staticCompositionLocalOf { DarkSheet }
 
-/** Century Schoolbook is not bundled; Android's serif keeps the label a serif, per the system's fallback rule. */
-val HeadingFamily: FontFamily = FontFamily.Serif
+/** TeX Gyre Schola (a free Century Schoolbook), bundled in :core:ui. */
+val HeadingFamily: FontFamily = com.example.labtools.core.ui.HeadingFamily
 val BodyFamily: FontFamily = FontFamily.SansSerif
 
 object SheetType {
     val kicker = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 2.sp, lineHeight = 16.sp)
+    val section = TextStyle(fontFamily = HeadingFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 2.sp, lineHeight = 17.sp)
     val index = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 2.sp, lineHeight = 13.sp)
     val caption = TextStyle(fontFamily = BodyFamily, fontSize = 14.sp, lineHeight = 17.sp)
     val body = TextStyle(fontFamily = BodyFamily, fontSize = 17.sp, lineHeight = 23.sp)
@@ -143,7 +144,7 @@ fun KickerRow(text: String, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.5.dp).background(c.red))
         Spacer(Modifier.width(14.dp))
-        Text(text.uppercase(), style = SheetType.kicker, color = c.inkMuted, modifier = Modifier.weight(1f))
+        Text(text.uppercase(), style = SheetType.section, color = c.inkMuted, modifier = Modifier.weight(1f))
         trailing()
     }
     Box(Modifier.fillMaxWidth().height(2.dp).background(c.ink))

@@ -40,7 +40,7 @@ fun WarningCard(warnings: List<String>, modifier: Modifier = Modifier, title: St
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(10.5.dp).background(c.red))
             Spacer(Modifier.width(12.dp))
-            Text(title.kickerCase(), style = SheetType.kicker, color = c.ink, modifier = Modifier.semantics { heading() })
+            Text(title.kickerCase(), style = SheetType.section, color = c.ink, modifier = Modifier.semantics { heading() })
         }
         warnings.forEachIndexed { i, w ->
             Text(

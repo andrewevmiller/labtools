@@ -29,6 +29,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        # Bundled heading font (TeX Gyre Schola); see docs/THIRD_PARTY_NOTICES.md.
+        UIAppFonts: [texgyreschola-regular.otf, texgyreschola-bold.otf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:

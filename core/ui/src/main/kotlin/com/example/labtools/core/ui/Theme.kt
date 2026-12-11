@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -90,13 +91,21 @@ val LightSheet = SheetColors(
 /** The current sheet colours. Read with `LocalSheet.current`. */
 val LocalSheet = staticCompositionLocalOf { DarkSheet }
 
-/** Century Schoolbook is not bundled; Android's serif keeps headings a serif, per the system's fallback rule. */
-val HeadingFamily: FontFamily = FontFamily.Serif
+/**
+ * Headings and section labels: TeX Gyre Schola, a free (GUST Font License)
+ * version of Century Schoolbook, bundled in res/font. See docs/THIRD_PARTY_NOTICES.md.
+ */
+val HeadingFamily: FontFamily = FontFamily(
+    Font(R.font.texgyreschola_regular, FontWeight.Normal),
+    Font(R.font.texgyreschola_bold, FontWeight.Bold),
+)
 val BodyFamily: FontFamily = FontFamily.SansSerif
 
 /** Type scale. All sizes are in sp, so they follow the system font size. */
 object SheetType {
     val kicker = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 2.sp, lineHeight = 16.sp)
+    /** Section labels (KickerRow, card titles): the kicker, set in the heading face. */
+    val section = TextStyle(fontFamily = HeadingFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 2.sp, lineHeight = 17.sp)
     val index = TextStyle(fontFamily = BodyFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 2.sp, lineHeight = 13.sp)
     val caption = TextStyle(fontFamily = BodyFamily, fontSize = 14.sp, lineHeight = 17.sp)
     val body = TextStyle(fontFamily = BodyFamily, fontSize = 17.sp, lineHeight = 23.sp)
@@ -172,7 +181,7 @@ fun KickerRow(text: String, modifier: Modifier = Modifier, trailing: @Composable
         Box(Modifier.size(10.5.dp).background(c.red))
         Spacer(Modifier.width(14.dp))
         Text(
-            text.kickerCase(), style = SheetType.kicker, color = c.inkMuted,
+            text.kickerCase(), style = SheetType.section, color = c.inkMuted,
             modifier = Modifier.weight(1f).semantics { heading() }
         )
         trailing()

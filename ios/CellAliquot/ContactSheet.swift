@@ -40,15 +40,19 @@ extension EnvironmentValues {
     }
 }
 
-/// Century Schoolbook is not on iOS; Georgia keeps the label a serif, per the system's fallback.
+/// Headings and section labels use TeX Gyre Schola, a free (GUST Font License)
+/// Century Schoolbook, bundled in Fonts/ and registered in Info.plist (UIAppFonts).
+/// If it ever fails to load, iOS falls back to the system font.
 enum SheetFont {
+    static let headingFace = "TeXGyreSchola-Bold"
     static let kicker = Font.system(size: 13, weight: .bold)
+    static let section = Font.custom(headingFace, size: 14)
     static let caption = Font.system(size: 14)
     static let body = Font.system(size: 17)
     static let field = Font.system(size: 20)
     static let figure = Font.system(size: 24, weight: .bold)
-    static let heading = Font.custom("Georgia-Bold", size: 30)
-    static func label(_ size: CGFloat) -> Font { .custom("Georgia-Bold", size: size) }
+    static let heading = Font.custom(headingFace, size: 30)
+    static func label(_ size: CGFloat) -> Font { .custom(headingFace, size: size) }
 }
 
 let hairline: CGFloat = 1.5
@@ -65,7 +69,7 @@ struct KickerRow<Trailing: View>: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Rectangle().fill(c.red).frame(width: 10.5, height: 10.5)
-                Text(text.uppercased()).font(SheetFont.kicker).tracking(2).foregroundColor(c.inkMuted)
+                Text(text.uppercased()).font(SheetFont.section).tracking(2).foregroundColor(c.inkMuted)
                 Spacer()
                 trailing
             }
@@ -292,7 +296,7 @@ struct WarningCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
                     Rectangle().fill(c.red).frame(width: 10.5, height: 10.5)
-                    Text("CHECK").font(SheetFont.kicker).tracking(2).foregroundColor(c.ink)
+                    Text("CHECK").font(SheetFont.section).tracking(2).foregroundColor(c.ink)
                 }
                 ForEach(warnings, id: \.self) { Text($0).font(.system(size: 15)).foregroundColor(c.ink) }
             }
