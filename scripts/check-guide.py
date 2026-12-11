@@ -29,6 +29,9 @@ def normalise(text: str) -> str:
     t = re.sub(r"\s*×\s*10\^?([⁰¹²³⁴⁵⁶⁷⁸⁹⁻0-9-]+)",
                lambda m: "e" + m.group(1).translate(SUPERSCRIPT), t)
     t = t.replace(" ", " ")
+    # Display precision may differ from the spec's (1.000 g vs 1.00 g): drop
+    # trailing decimal zeros on both sides before comparing.
+    t = re.sub(r"(\d)\.(\d*?)0+(?!\d)", lambda m: m.group(1) + ("." + m.group(2) if m.group(2) else ""), t)
     return re.sub(r"\s+", "", t)
 
 

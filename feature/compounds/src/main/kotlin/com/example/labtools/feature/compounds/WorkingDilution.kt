@@ -348,7 +348,12 @@ private fun ResultBlock(r: C1V1Result, solveFor: C1V1Target) {
             cells(solvedLabel(C1V1Target.V1, "V1", solveFor), fmtUl(r.v1Ul)),
             cells(solvedLabel(C1V1Target.C2, "C2", solveFor), fmtConc(r.c2)),
             cells(solvedLabel(C1V1Target.V2, "V2", solveFor), fmtVolumeUl(r.v2Ul)),
-            cells("Diluent (V2 − V1)", fmtVolumeUl(r.diluentUl)),
+            // With an intermediate step, the diluent you add is V2 minus the
+            // intermediate transferred, not V2 − V1 (which nobody pipettes).
+            cells(
+                if (r.intermediate != null) "Diluent (V2 − transfer)" else "Diluent (V2 − V1)",
+                fmtVolumeUl(r.finalDiluentUl),
+            ),
             cells("Final vehicle", fmtPercent(r.vehicleFraction, 2)),
         )
     )

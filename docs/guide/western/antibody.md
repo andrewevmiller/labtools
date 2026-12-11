@@ -24,9 +24,9 @@ Inputs: dilution 1:5000, 1 membrane, 5 mL per membrane, minimum pipetting volume
 | Result | Value |
 |---|---|
 | Antibody, direct | 1.0 µL |
-| Option A: pre-dilution, 1:10 step | 10 µL of antibody in 90 µL of buffer |
-| Option A: transfer | 10 µL of the pre-dilution in 4.990 mL of buffer |
-| Option B: raised total | 10 mL, with 2 µL of antibody |
+| Option A: 1:10 pre-dilution | 10 µL Ab + 90 µL diluent |
+| Option A: then add | 10 µL of it + 4.990 mL |
+| Option B: raise the total | 10 mL (2 µL) |
 
 ![The 1:5000 example in 5 mL, with the pre-dilution and raised-total options](../img/western/antibody-pre-dilution.png)
 

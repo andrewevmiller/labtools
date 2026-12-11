@@ -69,7 +69,7 @@ Two settings come from the app's Settings screen, and the screen shows them unde
 The result table shows each quantity, with the one you solved for marked "(solved)":
 
 - **C1, V1, C2, V2**: the four values of the dilution.
-- **Diluent (V2 − V1)**: the diluent to add to the stock.
+- **Diluent (V2 − V1)**: the diluent to add to the stock. When an intermediate is needed, this row is labelled **Diluent (V2 − transfer)** and gives the diluent for the final step: V2 minus the volume of intermediate you transfer.
 - **Final vehicle**: the solvent in the final volume, as a percent of V2. It includes any solvent carried by an intermediate.
 
 When an intermediate is needed, the Intermediate table gives each step: what to pipette, how much diluent, and what concentration the step gives. The protocol card then gives the steps in plain words.
