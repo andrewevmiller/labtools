@@ -46,6 +46,7 @@ object SettingsField {
     const val OVERAGE = "defaultOverage"
     const val MAX_VEHICLE = "defaultMaxVehicle"
     const val SPIN_LOSS = "defaultSpinLoss"
+    const val ALIQUOT_OVERAGE = "aliquotOverage"
     const val HEAT = "heatBeforeLoading"
 }
 
@@ -63,6 +64,7 @@ private fun Settings.toForm(): Map<String, String> = mapOf(
     SettingsField.OVERAGE to plainNumber(defaultOverage * 100.0),
     SettingsField.MAX_VEHICLE to plainNumber(defaultMaxVehicle * 100.0),
     SettingsField.SPIN_LOSS to plainNumber(defaultSpinLoss * 100.0),
+    SettingsField.ALIQUOT_OVERAGE to plainNumber(aliquotOverage * 100.0),
     SettingsField.HEAT to heatBeforeLoading,
 )
 
@@ -99,6 +101,7 @@ class GlobalSettingsViewModel(private val repository: SettingsRepository) : View
             defaultOverage = number(SettingsField.OVERAGE, true),
             defaultMaxVehicle = number(SettingsField.MAX_VEHICLE, true),
             defaultSpinLoss = number(SettingsField.SPIN_LOSS, true),
+            aliquotOverage = number(SettingsField.ALIQUOT_OVERAGE, true),
             heatBeforeLoading = v[SettingsField.HEAT].orEmpty(),
         )
         viewModelScope.launch {
@@ -128,13 +131,14 @@ fun GlobalSettingsScreen(vm: GlobalSettingsViewModel, modifier: Modifier = Modif
     ) {
         KickerRow("Settings")
         Text(
-            "Defaults for the Cells, Compounds, Protein and Western tools. The cell aliquot calculator keeps its own settings.",
+            "Defaults for every tool. The cell aliquot calculator uses the minimum pipetting volume, display precision and spin-down loss from here, and has its own overage.",
             style = SheetType.caption, color = c.inkMuted,
         )
         if (state.loaded) {
             SettingRow("Minimum pipetting volume (µL)", SettingsField.MIN_PIPETTE, state, vm)
             SettingRow("Display precision (µL)", SettingsField.PRECISION, state, vm)
-            SettingRow("Default overage (%)", SettingsField.OVERAGE, state, vm)
+            SettingRow("Default overage, other tools (%)", SettingsField.OVERAGE, state, vm)
+            SettingRow("Cell aliquot overage (%)", SettingsField.ALIQUOT_OVERAGE, state, vm)
             SettingRow("Default maximum vehicle (DMSO) in the well (%)", SettingsField.MAX_VEHICLE, state, vm)
             SettingRow("Default spin-down loss (%)", SettingsField.SPIN_LOSS, state, vm)
             SettingRow("Heating step before loading", SettingsField.HEAT, state, vm, KeyboardType.Text)

@@ -8,12 +8,19 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.cellaliquot.calc.VolumeUnit
+import com.example.labtools.data.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-/** User settings. Fractions are stored as fractions (0.05 = 5 %). */
+/** The aliquot calculator's view of the settings. Fractions are fractions (0.05 = 5 %). */
 data class Settings(
     val minPipetteUl: Double = 2.0,
     val precisionUl: Double = 0.1,
@@ -43,50 +50,97 @@ interface SettingsStore {
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-/** DataStore-backed store used by the app. */
-class DataStoreSettingsStore(private val context: Context) : SettingsStore {
+/**
+ * The app's store. The values the aliquot calculator shares with every tool (min
+ * pipette, display precision, spin loss) and its own overage live in the one
+ * LabTools [SettingsRepository]. Only the forced display unit and the presets
+ * stay in this DataStore.
+ *
+ * Settings saved here before the merge are moved to [shared] the first time
+ * the store is read or written, then deleted here.
+ */
+class DataStoreSettingsStore(
+    private val own: DataStore<Preferences>,
+    private val shared: SettingsRepository,
+) : SettingsStore {
+
+    constructor(context: Context, shared: SettingsRepository) : this(context.applicationContext.dataStore, shared)
+
     private object Keys {
-        val minPipette = doublePreferencesKey("min_pipette_ul")
-        val precision = doublePreferencesKey("precision_ul")
-        val overage = doublePreferencesKey("default_overage")
-        val spinLoss = doublePreferencesKey("default_spin_loss")
+        // Where these four lived before the merge. Read once by migrateLegacy(), then removed.
+        val legacyMinPipette = doublePreferencesKey("min_pipette_ul")
+        val legacyPrecision = doublePreferencesKey("precision_ul")
+        val legacyOverage = doublePreferencesKey("default_overage")
+        val legacySpinLoss = doublePreferencesKey("default_spin_loss")
         val forcedUnit = stringPreferencesKey("forced_unit")
         val presets = stringPreferencesKey("presets")
     }
 
-    private val defaults = Settings()
+    private val migration = Mutex()
+    private var migrated = false
 
-    override val settings: Flow<Settings> = context.dataStore.data.map { p ->
-        Settings(
-            minPipetteUl = p[Keys.minPipette] ?: defaults.minPipetteUl,
-            precisionUl = p[Keys.precision] ?: defaults.precisionUl,
-            defaultOverage = p[Keys.overage] ?: defaults.defaultOverage,
-            defaultSpinLoss = p[Keys.spinLoss] ?: defaults.defaultSpinLoss,
-            forcedUnit = p[Keys.forcedUnit]?.let { name -> VolumeUnit.entries.firstOrNull { it.name == name } }
-        )
+    /** Moves pre-merge settings into [shared] (they win over its values), once. */
+    internal suspend fun migrateLegacy() = migration.withLock {
+        if (migrated) return@withLock
+        val p = own.data.first()
+        val legacy = listOf(Keys.legacyMinPipette, Keys.legacyPrecision, Keys.legacyOverage, Keys.legacySpinLoss)
+        if (legacy.any { p[it] != null }) {
+            val g = shared.settings.first()
+            // The old screen used the same ranges, so this passes validation; if a value
+            // somehow doesn't, the shared value is kept and the old one is dropped.
+            shared.save(
+                g.copy(
+                    minPipetteUl = p[Keys.legacyMinPipette] ?: g.minPipetteUl,
+                    displayPrecisionUl = p[Keys.legacyPrecision] ?: g.displayPrecisionUl,
+                    aliquotOverage = p[Keys.legacyOverage] ?: g.aliquotOverage,
+                    defaultSpinLoss = p[Keys.legacySpinLoss] ?: g.defaultSpinLoss,
+                )
+            )
+            own.edit { e -> legacy.forEach { e.remove(it) } }
+        }
+        migrated = true
     }
 
-    override val presets: Flow<List<Preset>> = context.dataStore.data.map { decodePresets(it[Keys.presets].orEmpty()) }
+    override val settings: Flow<Settings> = flow {
+        migrateLegacy()
+        emitAll(combine(shared.settings, own.data) { g, p ->
+            Settings(
+                minPipetteUl = g.minPipetteUl,
+                precisionUl = g.displayPrecisionUl,
+                defaultOverage = g.aliquotOverage,
+                defaultSpinLoss = g.defaultSpinLoss,
+                forcedUnit = p[Keys.forcedUnit]?.let { name -> VolumeUnit.entries.firstOrNull { it.name == name } }
+            )
+        })
+    }
+
+    override val presets: Flow<List<Preset>> = own.data.map { decodePresets(it[Keys.presets].orEmpty()) }
 
     override suspend fun saveSettings(settings: Settings) {
-        context.dataStore.edit { p ->
-            p[Keys.minPipette] = settings.minPipetteUl
-            p[Keys.precision] = settings.precisionUl
-            p[Keys.overage] = settings.defaultOverage
-            p[Keys.spinLoss] = settings.defaultSpinLoss
+        migrateLegacy()
+        val g = shared.settings.first()
+        shared.save(
+            g.copy(
+                minPipetteUl = settings.minPipetteUl,
+                displayPrecisionUl = settings.precisionUl,
+                aliquotOverage = settings.defaultOverage,
+                defaultSpinLoss = settings.defaultSpinLoss,
+            )
+        )
+        own.edit { p ->
             if (settings.forcedUnit == null) p.remove(Keys.forcedUnit) else p[Keys.forcedUnit] = settings.forcedUnit.name
         }
     }
 
     override suspend fun savePreset(preset: Preset) {
-        context.dataStore.edit { p ->
+        own.edit { p ->
             val list = decodePresets(p[Keys.presets].orEmpty()).filterNot { it.name == preset.name } + preset
             p[Keys.presets] = encodePresets(list)
         }
     }
 
     override suspend fun deletePreset(name: String) {
-        context.dataStore.edit { p ->
+        own.edit { p ->
             p[Keys.presets] = encodePresets(decodePresets(p[Keys.presets].orEmpty()).filterNot { it.name == name })
         }
     }

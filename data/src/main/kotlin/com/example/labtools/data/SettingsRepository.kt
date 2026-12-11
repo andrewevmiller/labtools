@@ -21,6 +21,11 @@ import java.io.IOException
  * text. (The plan's "Hand-cast gels" toggle was dropped with the gel recipe
  * tool: the user uses precast gels, U3.) Fractions are
  * fractions: defaultOverage 0.10 = 10 %, defaultMaxVehicle 0.001 = 0.1 %.
+ *
+ * This is the app's one settings store: the cell aliquot calculator reads its
+ * min pipette, precision and spin loss from here too. Its overage stays separate
+ * ([aliquotOverage], 5 % per the aliquot spec), because the module spec's §0.3
+ * default of 10 % applies to the other tools. The user chose to keep both.
  */
 data class Settings(
     val minPipetteUl: Double = Defaults.MIN_PIPETTE_UL,
@@ -28,11 +33,14 @@ data class Settings(
     val defaultOverage: Double = Defaults.OVERAGE,
     val defaultMaxVehicle: Double = Defaults.MAX_VEHICLE,
     val defaultSpinLoss: Double = Defaults.SPIN_LOSS,
+    /** Overage for the cell aliquot calculator (aliquot spec: 5 %). */
+    val aliquotOverage: Double = DEFAULT_ALIQUOT_OVERAGE,
     /** Shown in the loading reminder. Editable. */
     val heatBeforeLoading: String = DEFAULT_HEAT_BEFORE_LOADING
 ) {
     companion object {
         const val DEFAULT_HEAT_BEFORE_LOADING = "70 °C for 10 min"
+        const val DEFAULT_ALIQUOT_OVERAGE = 0.05
         const val MAX_HEAT_TEXT_LENGTH = 200
     }
 }
@@ -61,6 +69,9 @@ fun validateSettings(settings: Settings): List<FieldError> {
         }
         if (!isFractionBelowOne(defaultSpinLoss, allowZero = true)) {
             errors += FieldError("defaultSpinLoss", "Enter 0 to below 100 %.")
+        }
+        if (!isFractionBelowOne(aliquotOverage, allowZero = true)) {
+            errors += FieldError("aliquotOverage", "Enter 0 to below 100 %.")
         }
         if (heatBeforeLoading.isBlank()) {
             errors += FieldError("heatBeforeLoading", "Enter the heating step, for example \"70 °C for 10 min\".")
@@ -103,6 +114,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val overage = doublePreferencesKey("default_overage")
         val maxVehicle = doublePreferencesKey("default_max_vehicle")
         val spinLoss = doublePreferencesKey("default_spin_loss")
+        val aliquotOverage = doublePreferencesKey("aliquot_overage")
         val heat = stringPreferencesKey("heat_before_loading")
     }
 
@@ -120,6 +132,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             p[Keys.overage] = clean.defaultOverage
             p[Keys.maxVehicle] = clean.defaultMaxVehicle
             p[Keys.spinLoss] = clean.defaultSpinLoss
+            p[Keys.aliquotOverage] = clean.aliquotOverage
             p[Keys.heat] = clean.heatBeforeLoading
         }
         return emptyList()
@@ -138,6 +151,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             defaultOverage = p[Keys.overage] ?: d.defaultOverage,
             defaultMaxVehicle = p[Keys.maxVehicle] ?: d.defaultMaxVehicle,
             defaultSpinLoss = p[Keys.spinLoss] ?: d.defaultSpinLoss,
+            aliquotOverage = p[Keys.aliquotOverage] ?: d.aliquotOverage,
             heatBeforeLoading = p[Keys.heat] ?: d.heatBeforeLoading
         )
         val bad = validateSettings(s).map { it.field }.toSet()
@@ -148,6 +162,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             defaultOverage = if ("defaultOverage" in bad) d.defaultOverage else s.defaultOverage,
             defaultMaxVehicle = if ("defaultMaxVehicle" in bad) d.defaultMaxVehicle else s.defaultMaxVehicle,
             defaultSpinLoss = if ("defaultSpinLoss" in bad) d.defaultSpinLoss else s.defaultSpinLoss,
+            aliquotOverage = if ("aliquotOverage" in bad) d.aliquotOverage else s.aliquotOverage,
             heatBeforeLoading = if ("heatBeforeLoading" in bad) d.heatBeforeLoading else s.heatBeforeLoading
         )
     }
