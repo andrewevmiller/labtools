@@ -1,0 +1,785 @@
+{
+  "_provenance": {
+    "source": "docs/reference/BSA_Standard_Curve_Calculator_v4.4.xlsx (read-only; formulas read from its XML with Python's zipfile/xml.etree)",
+    "expected_values": "The 'spec' values are copied from docs/specs/labtools-module-specs.md §3.5, which says they come from recalculating the workbook.",
+    "not_recalculated": "No new scenario was recalculated in the workbook: LibreOffice/Excel isn't available, and nothing was installed. The workbook as saved has no plate data (Setup!B26 = 0, status 'CHECK: no plate readings …'), so its cached values only confirm the default standards' display columns (Setup!D36:G46) and the empty-state outputs.",
+    "full_precision": "'full_precision' values are the spec §3.0/§3.1 formulas, checked cell by cell against the workbook's formulas, evaluated in IEEE double by T-protein. They agree with every spec value to within 1e-6 relative. They are a cross-check, not a workbook recalculation.",
+    "tolerance": "1e-6 relative for numbers (1e-9 absolute where the expected value is 0); strings exact.",
+    "author": "T-protein"
+  },
+  "_cell_map": {
+    "readings": "Setup!B26 = SUMPRODUCT(--ISNUMBER('Plate Map'!$B$18:$M$25))",
+    "standardsUsed": "Setup!B27 = 'Standard Curve'!B11 = SUM(G26:G36)",
+    "labelledNoOd": "Setup!B28 = SUMPRODUCT((labels<>\"\")*(exclude=\"\")*(empty=\"\")*(1-ISNUMBER(OD)))",
+    "unknownLabels": "Setup!B29 = SUMPRODUCT((labels<>\"\")*(empty=\"\")*(COUNTIF(Std_IDs,label)=0)*(COUNTIF(Sample_IDs,label)=0))",
+    "status": "Setup!B30 (nested IF; READY text uses TEXT(R,\"0.0000\"), TEXT(R²,\"0.0000\"))",
+    "blankOd": "'Standard Curve'!B14 (Blank_OD) = SUMIFS(OD, empty,\"<>\", exclude,\"\") / B15, else 0",
+    "nEmpty": "'Standard Curve'!B15 = SUMPRODUCT((empty<>\"\")*(exclude=\"\")*ISNUMBER(OD))",
+    "standard.massUg": "Setup!E36:E46 = Src_Conc*B36 → 'Standard Curve'!B26:B36",
+    "standard.n": "'Standard Curve'!C26:C36",
+    "standard.meanOd": "'Standard Curve'!D26:D36 = AVERAGEIFS(OD, label, id, exclude, \"\", empty, \"\") - Blank_OD",
+    "standard.used": "'Standard Curve'!G26:G36",
+    "standard.totalAddedUl": "Setup!D36:D46 = B36+N(C36)",
+    "standard.wellVolMl": "Setup!F36:F46 = D36/1000+Reagent_Vol",
+    "standard.concInWellUgPerMl": "Setup!G36:G46 = E36/F36",
+    "slope": "'Standard Curve'!B7 (Fit_Slope) = SLOPE($F$26:$F$36,$E$26:$E$36) if n ≥ 2",
+    "intercept": "'Standard Curve'!B8 (Fit_Int) = INTERCEPT($F$26:$F$36,$E$26:$E$36)",
+    "r": "'Standard Curve'!B9 = CORREL($F$26:$F$36,$E$26:$E$36)",
+    "r2": "'Standard Curve'!B10 = B9^2",
+    "curveOk": "'Standard Curve'!B13 (Curve_OK) = AND(B11>=2, ISNUMBER(B7), ISNUMBER(B8), N(B7)>0)",
+    "dilutionFactor": "Setup!B52 (Sample_DF) = IF(N(B50)>0,(B50+N(B51))/B50,1)",
+    "sample.n": "Results!B20:B43 (sample i → row 19+i)",
+    "sample.meanOd": "Results!C20:C43",
+    "sample.ugPerWell": "Results!D20:D43 = (C-Fit_Int)/Fit_Slope",
+    "sample.ugPerUl": "Results!E20:E43 = D/Load_Vol*Sample_DF",
+    "sample.flag": "Results!F20:F43 ('Below '&Conc_Min, 'Above '&Conc_Max)",
+    "sample.excludedCount": "Results!G20:G43",
+    "wellGrid": "Results!B7:M14 (row A = 7 … row H = 14; column 1 = B … 12 = M)",
+    "loading.roomUl": "Loading!B9 = Final_Vol-LDS_Vol-RA_Vol",
+    "loading.laneCapacityUl": "Loading!B10 = IF(ISNUMBER(Avail_Vol),MIN(B9,Avail_Vol/Replicates),B9)",
+    "loading.lowestSample": "Loading!B11 = INDEX(A17:A40,MATCH(MIN(D17:D40),D17:D40,0))",
+    "loading.lowestConcUgPerUl": "Loading!B12 = MIN(B17:B40) (see docs/QUESTIONS.md Q17)",
+    "loading.proteinPerLaneUg": "Loading!B13",
+    "loading.message": "Loading!A14 (spec text differs at the end: docs/QUESTIONS.md Q15)",
+    "row.volForTargetUl": "Loading!C17:C40 = Target_Mass/B",
+    "row.maxLoadableUg": "Loading!D17:D40 = B*$B$10",
+    "row.usedUg": "Loading!E17:E40",
+    "row.lysateUl": "Loading!F17:F40 = E/B",
+    "row.ldsUl": "Loading!G17:G40",
+    "row.reducingAgentUl": "Loading!H17:H40",
+    "row.waterUl": "Loading!I17:I40",
+    "row.finalVolUl": "Loading!J17:J40",
+    "row.status": "Loading!K17:K40 (Below-target uses TEXT(E,\"0.0#\"))",
+    "row.totals": "Loading!L17:P40 (lysate, water, LDS, RA, total × Replicates)",
+    "row.gel": "Loading!Q17:Q40 (from Setup!B55:B78)",
+    "row.gelMinUg": "Loading!R17:R40 = MINIFS($E$17:$E$40,$Q$17:$Q$40,Q)",
+    "row.loadVolUl": "Loading!S17:S40 = Final_Vol*R/E",
+    "row.loadedUg": "Loading!T17:T40 = S/Final_Vol*E"
+  },
+  "scenario": "A: golden plate, spec §3.5 B1–B10 and Loading scenario A",
+  "inputs": {
+    "plate": {
+      "wells": [
+        {
+          "well": "A1",
+          "label": "S0",
+          "od": 0.112
+        },
+        {
+          "well": "B1",
+          "label": "S0",
+          "od": 0.118
+        },
+        {
+          "well": "C1",
+          "label": "S0",
+          "od": 0.115
+        },
+        {
+          "well": "A2",
+          "label": "S1",
+          "od": 0.221
+        },
+        {
+          "well": "B2",
+          "label": "S1",
+          "od": 0.214
+        },
+        {
+          "well": "C2",
+          "label": "S1",
+          "od": 0.226
+        },
+        {
+          "well": "A3",
+          "label": "S2",
+          "od": 0.327
+        },
+        {
+          "well": "B3",
+          "label": "S2",
+          "od": 0.333
+        },
+        {
+          "well": "C3",
+          "label": "S2",
+          "od": 0.32
+        },
+        {
+          "well": "A4",
+          "label": "S3",
+          "od": 0.548
+        },
+        {
+          "well": "B4",
+          "label": "S3",
+          "od": 0.541
+        },
+        {
+          "well": "C4",
+          "label": "S3",
+          "od": 0.556
+        },
+        {
+          "well": "A5",
+          "label": "S4",
+          "od": 0.962
+        },
+        {
+          "well": "B5",
+          "label": "S4",
+          "od": 0.975
+        },
+        {
+          "well": "C5",
+          "label": "S4",
+          "od": 0.951
+        },
+        {
+          "well": "A6",
+          "label": "S5",
+          "od": 1.301,
+          "excluded": true
+        },
+        {
+          "well": "B6",
+          "label": "S5",
+          "od": 1.322,
+          "excluded": true
+        },
+        {
+          "well": "C6",
+          "label": "S5",
+          "od": 1.288,
+          "excluded": true
+        },
+        {
+          "well": "A7",
+          "label": null,
+          "od": 0.098,
+          "empty": true
+        },
+        {
+          "well": "B7",
+          "label": null,
+          "od": 0.101,
+          "empty": true
+        },
+        {
+          "well": "C7",
+          "label": null,
+          "od": 0.095,
+          "empty": true
+        },
+        {
+          "well": "E1",
+          "label": "Ctrl",
+          "od": 0.512
+        },
+        {
+          "well": "F1",
+          "label": "Ctrl",
+          "od": 0.498
+        },
+        {
+          "well": "G1",
+          "label": "Ctrl",
+          "od": 0.505
+        },
+        {
+          "well": "E2",
+          "label": "OTX-1",
+          "od": 0.64
+        },
+        {
+          "well": "F2",
+          "label": "OTX-1",
+          "od": 0.655
+        },
+        {
+          "well": "G2",
+          "label": "OTX-1",
+          "od": 0.633
+        },
+        {
+          "well": "E3",
+          "label": "OTX-5",
+          "od": 0.382
+        },
+        {
+          "well": "F3",
+          "label": "OTX-5",
+          "od": 0.371
+        },
+        {
+          "well": "G3",
+          "label": "OTX-5",
+          "od": 0.39
+        },
+        {
+          "well": "E4",
+          "label": "Dilute",
+          "od": 0.231
+        },
+        {
+          "well": "F4",
+          "label": "Dilute",
+          "od": 0.24
+        },
+        {
+          "well": "G4",
+          "label": "Dilute",
+          "od": 0.41,
+          "excluded": true
+        }
+      ],
+      "all_other_wells": "unlabelled, no OD, not excluded, not empty"
+    },
+    "standards": [
+      {
+        "id": "S0",
+        "bsaVolUl": 0,
+        "waterVolUl": 20
+      },
+      {
+        "id": "S1",
+        "bsaVolUl": 1,
+        "waterVolUl": 19
+      },
+      {
+        "id": "S2",
+        "bsaVolUl": 2,
+        "waterVolUl": 18
+      },
+      {
+        "id": "S3",
+        "bsaVolUl": 4,
+        "waterVolUl": 16
+      },
+      {
+        "id": "S4",
+        "bsaVolUl": 8,
+        "waterVolUl": 12
+      },
+      {
+        "id": "S5",
+        "bsaVolUl": 12,
+        "waterVolUl": 8
+      },
+      {
+        "id": "S6",
+        "bsaVolUl": null,
+        "waterVolUl": null
+      },
+      {
+        "id": "S7",
+        "bsaVolUl": null,
+        "waterVolUl": null
+      },
+      {
+        "id": "S8",
+        "bsaVolUl": null,
+        "waterVolUl": null
+      },
+      {
+        "id": "S9",
+        "bsaVolUl": null,
+        "waterVolUl": null
+      },
+      {
+        "id": "S10",
+        "bsaVolUl": null,
+        "waterVolUl": null
+      }
+    ],
+    "samples": [
+      {
+        "name": "Ctrl",
+        "gel": 1
+      },
+      {
+        "name": "OTX-1",
+        "gel": 1
+      },
+      {
+        "name": "OTX-5",
+        "gel": 2
+      },
+      {
+        "name": "Dilute",
+        "gel": 2
+      }
+    ],
+    "settings": {
+      "experimentName": "Plate 1 – BSA protein assay",
+      "reagentVolPerWellMl": 0.2,
+      "bsaSourceConcUgPerUl": 1,
+      "loadVolUl": 4,
+      "flagBelowUgPerUl": 1,
+      "flagAboveUgPerUl": 3,
+      "initialSampleVolUl": 4,
+      "waterAddedUl": 4,
+      "note": "Workbook defaults (Setup!B11:B16, B50) except water added = 4 µL (Setup!B51), so DF = 2."
+    }
+  },
+  "expected_assay": {
+    "B1": {
+      "readings": 33,
+      "standardsUsed": 5,
+      "labelledNoOd": 0,
+      "unknownLabels": 0,
+      "cells": "Setup!B26:B29"
+    },
+    "B2": {
+      "blankOd": 0.098,
+      "nEmpty": 3,
+      "cells": "'Standard Curve'!B14:B15"
+    },
+    "B3": {
+      "standards": [
+        {
+          "id": "S0",
+          "n": 3,
+          "meanOd_full_precision": 0.017,
+          "used": true,
+          "massUg": 0.0,
+          "meanOd_spec": 0.017
+        },
+        {
+          "id": "S1",
+          "n": 3,
+          "meanOd_full_precision": 0.12233333333333332,
+          "used": true,
+          "massUg": 1.0,
+          "meanOd_spec": 0.1223333
+        },
+        {
+          "id": "S2",
+          "n": 3,
+          "meanOd_full_precision": 0.22866666666666666,
+          "used": true,
+          "massUg": 2.0,
+          "meanOd_spec": 0.2286667
+        },
+        {
+          "id": "S3",
+          "n": 3,
+          "meanOd_full_precision": 0.45033333333333336,
+          "used": true,
+          "massUg": 4.0,
+          "meanOd_spec": 0.4503333
+        },
+        {
+          "id": "S4",
+          "n": 3,
+          "meanOd_full_precision": 0.8646666666666667,
+          "used": true,
+          "massUg": 8.0,
+          "meanOd_spec": 0.8646667
+        },
+        {
+          "id": "S5",
+          "n": 0,
+          "meanOd": null,
+          "used": false,
+          "massUg": 12.0
+        }
+      ],
+      "note": "S5: n = 0, not used (all three wells Excluded). S6–S10: no BSA volume, not used.",
+      "cells": "'Standard Curve'!B26:G36"
+    },
+    "B3_display": [
+      {
+        "id": "S0",
+        "totalAddedUl": 20.0,
+        "wellVolMl": 0.22,
+        "concInWellUgPerMl": 0.0,
+        "cell": "Setup!D36:G36 (cached values in the saved workbook)"
+      },
+      {
+        "id": "S1",
+        "totalAddedUl": 20.0,
+        "wellVolMl": 0.22,
+        "concInWellUgPerMl": 4.545454545454546,
+        "cell": "Setup!D37:G37 (cached values in the saved workbook)"
+      },
+      {
+        "id": "S2",
+        "totalAddedUl": 20.0,
+        "wellVolMl": 0.22,
+        "concInWellUgPerMl": 9.090909090909092,
+        "cell": "Setup!D38:G38 (cached values in the saved workbook)"
+      },
+      {
+        "id": "S3",
+        "totalAddedUl": 20.0,
+        "wellVolMl": 0.22,
+        "concInWellUgPerMl": 18.181818181818183,
+        "cell": "Setup!D39:G39 (cached values in the saved workbook)"
+      },
+      {
+        "id": "S4",
+        "totalAddedUl": 20.0,
+        "wellVolMl": 0.22,
+        "concInWellUgPerMl": 36.36363636363637,
+        "cell": "Setup!D40:G40 (cached values in the saved workbook)"
+      },
+      {
+        "id": "S5",
+        "totalAddedUl": 20.0,
+        "wellVolMl": 0.22,
+        "concInWellUgPerMl": 54.54545454545455,
+        "cell": "Setup!D41:G41 (cached values in the saved workbook)"
+      }
+    ],
+    "B4": {
+      "spec": {
+        "slope": 0.10623333,
+        "intercept": 0.0179,
+        "r": 0.99991938,
+        "r2": 0.99983876
+      },
+      "full_precision": {
+        "slope": 0.10623333333333333,
+        "intercept": 0.017900000000000027,
+        "r": 0.9999193754599345,
+        "r2": 0.9998387574201855
+      },
+      "cells": "'Standard Curve'!B7:B10"
+    },
+    "B5": {
+      "status": "READY – R = 0.9999, R² = 0.9998",
+      "cell": "Setup!B30"
+    },
+    "dilutionFactor": {
+      "value": 2.0,
+      "cell": "Setup!B52"
+    },
+    "B6_B9": [
+      {
+        "name": "Ctrl",
+        "gel": 1,
+        "spec": {
+          "n": 3,
+          "meanOd": 0.407,
+          "ugPerWell": 3.6626922,
+          "ugPerUl": 1.8313461,
+          "flag": "OK",
+          "excludedCount": 0
+        },
+        "full_precision": {
+          "meanOd": 0.40700000000000003,
+          "ugPerWell": 3.662692187009727,
+          "ugPerUl": 1.8313460935048635
+        },
+        "cells": "Results!B20:G20"
+      },
+      {
+        "name": "OTX-1",
+        "gel": 1,
+        "spec": {
+          "n": 3,
+          "meanOd": 0.5446667,
+          "ugPerWell": 4.9585817,
+          "ugPerUl": 2.4792909,
+          "flag": "OK",
+          "excludedCount": 0
+        },
+        "full_precision": {
+          "meanOd": 0.5446666666666667,
+          "ugPerWell": 4.958581738311892,
+          "ugPerUl": 2.479290869155946
+        },
+        "cells": "Results!B21:G21"
+      },
+      {
+        "name": "OTX-5",
+        "gel": 2,
+        "spec": {
+          "n": 3,
+          "meanOd": 0.283,
+          "ugPerWell": 2.4954503,
+          "ugPerUl": 1.2477251,
+          "flag": "OK",
+          "excludedCount": 0
+        },
+        "full_precision": {
+          "meanOd": 0.28300000000000003,
+          "ugPerWell": 2.4954502667085032,
+          "ugPerUl": 1.2477251333542516
+        },
+        "cells": "Results!B22:G22"
+      },
+      {
+        "name": "Dilute",
+        "gel": 2,
+        "spec": {
+          "n": 2,
+          "meanOd": 0.1375,
+          "ugPerWell": 1.1258237,
+          "ugPerUl": 0.5629118,
+          "flag": "Below 1",
+          "excludedCount": 1
+        },
+        "full_precision": {
+          "meanOd": 0.13749999999999998,
+          "ugPerWell": 1.1258236586131154,
+          "ugPerUl": 0.5629118293065577
+        },
+        "cells": "Results!B23:G23"
+      }
+    ],
+    "B10": {
+      "spec": {
+        "E1": 1.8642924,
+        "F1": 1.7983997,
+        "G1": 1.8313461,
+        "E2": 2.4667399,
+        "G4": "Excluded",
+        "A6": "Excluded",
+        "A1": "S0"
+      },
+      "full_precision": {
+        "E1": 1.864292438029495,
+        "F1": 1.7983997489802321,
+        "G1": 1.8313460935048635,
+        "E2": 2.4667398807656102
+      },
+      "also_tested": {
+        "A7": "(unlabelled → blank)",
+        "H12": "(unlabelled → blank)",
+        "C5": "S4"
+      },
+      "cells": {
+        "E1": "Results!B11",
+        "F1": "Results!B12",
+        "G1": "Results!B13",
+        "E2": "Results!C11",
+        "G4": "Results!E13",
+        "A6": "Results!G7",
+        "A1": "Results!B7",
+        "A7": "Results!H7"
+      }
+    }
+  },
+  "expected_loading": {
+    "settings": {
+      "targetUg": 20,
+      "replicates": 5,
+      "finalVolUl": 20,
+      "ldsUl": 5,
+      "reducingAgentUl": 2,
+      "availableLysateUl": null,
+      "adjustToLowest": false
+    },
+    "spec_summary": {
+      "roomUl": 13,
+      "laneCapacityUl": 13,
+      "lowestSample": "Dilute",
+      "lowestConcUgPerUl": 0.5629118,
+      "proteinPerLaneUg": 20,
+      "message": "Adjust is off: each sample is at 20 µg, or the most its lane holds (flagged below). The load volumes equalise each gel.",
+      "message_note": "Spec §3.1 rule for Adjust = No; the workbook's Loading!A14 ends 'Columns Q–T equalise each gel.' (docs/QUESTIONS.md Q15). {Mtarget} is concatenated with Excel's General format (\"20\"), which matches plainNumber (Q6)."
+    },
+    "spec_rows": [
+      {
+        "name": "Ctrl",
+        "volForTargetUl": 10.920929,
+        "maxLoadableUg": 23.807499,
+        "usedUg": 20,
+        "lysateUl": 10.920929,
+        "waterUl": 2.079071,
+        "status": "OK",
+        "gel": 1,
+        "gelMinUg": 20,
+        "loadVolUl": 20.0
+      },
+      {
+        "name": "OTX-1",
+        "volForTargetUl": 8.066823,
+        "maxLoadableUg": 32.230781,
+        "usedUg": 20,
+        "lysateUl": 8.066823,
+        "waterUl": 4.933177,
+        "status": "OK",
+        "gel": 1,
+        "gelMinUg": 20,
+        "loadVolUl": 20.0
+      },
+      {
+        "name": "OTX-5",
+        "volForTargetUl": 16.029171,
+        "maxLoadableUg": 16.220427,
+        "usedUg": 16.220427,
+        "lysateUl": 13,
+        "waterUl": 0,
+        "status": "Below target: lane holds only 16.22 µg",
+        "gel": 2,
+        "gelMinUg": 7.317854,
+        "loadVolUl": 9.02301
+      },
+      {
+        "name": "Dilute",
+        "volForTargetUl": 35.529543,
+        "maxLoadableUg": 7.317854,
+        "usedUg": 7.317854,
+        "lysateUl": 13,
+        "waterUl": 0,
+        "status": "Below target: lane holds only 7.32 µg",
+        "gel": 2,
+        "gelMinUg": 7.317854,
+        "loadVolUl": 20.0
+      }
+    ],
+    "spec_totals_x5_Ctrl": {
+      "lysateUl": 54.604643,
+      "waterUl": 10.395357,
+      "ldsUl": 25,
+      "reducingAgentUl": 10,
+      "totalUl": 100,
+      "cells": "Loading!L17:P17"
+    },
+    "every_row": {
+      "ldsUl": 5,
+      "reducingAgentUl": 2,
+      "finalVolUl": 20,
+      "loadedUg": "= gelMinUg",
+      "warnings": []
+    },
+    "gels": [
+      {
+        "gel": 1,
+        "minUg": 20,
+        "samples": [
+          "Ctrl",
+          "OTX-1"
+        ]
+      },
+      {
+        "gel": 2,
+        "minUg": 7.317854,
+        "samples": [
+          "OTX-5",
+          "Dilute"
+        ]
+      }
+    ],
+    "laneMaps_Q8": {
+      "1": [
+        "Ladder",
+        "Ctrl",
+        "Ctrl",
+        "Ctrl",
+        "Ctrl",
+        "Ctrl",
+        "OTX-1",
+        "OTX-1",
+        "OTX-1",
+        "OTX-1",
+        "OTX-1"
+      ],
+      "2": [
+        "Ladder",
+        "OTX-5",
+        "OTX-5",
+        "OTX-5",
+        "OTX-5",
+        "OTX-5",
+        "Dilute",
+        "Dilute",
+        "Dilute",
+        "Dilute",
+        "Dilute"
+      ]
+    },
+    "full_precision": {
+      "roomUl": 13.0,
+      "laneCapacityUl": 13.0,
+      "lowestSample": "Dilute",
+      "lowestConcUgPerUl": 0.5629118293065577,
+      "proteinPerLaneUg": 20.0,
+      "rows": [
+        {
+          "name": "Ctrl",
+          "ugPerUl": 1.8313460935048635,
+          "gel": 1,
+          "volForTargetUl": 10.92092863873897,
+          "maxLoadableUg": 23.807499215563226,
+          "usedUg": 20.0,
+          "lysateUl": 10.92092863873897,
+          "waterUl": 2.0790713612610308,
+          "totals": {
+            "lysateUl": 54.60464319369485,
+            "waterUl": 10.395356806305154,
+            "ldsUl": 25.0,
+            "reducingAgentUl": 10.0,
+            "totalUl": 100.0
+          },
+          "gelMinUg": 20.0,
+          "loadVolUl": 20.0,
+          "loadedUg": 20.0
+        },
+        {
+          "name": "OTX-1",
+          "ugPerUl": 2.479290869155946,
+          "gel": 1,
+          "volForTargetUl": 8.066822755173067,
+          "maxLoadableUg": 32.2307812990273,
+          "usedUg": 20.0,
+          "lysateUl": 8.066822755173067,
+          "waterUl": 4.933177244826933,
+          "totals": {
+            "lysateUl": 40.33411377586533,
+            "waterUl": 24.665886224134663,
+            "ldsUl": 25.0,
+            "reducingAgentUl": 10.0,
+            "totalUl": 100.0
+          },
+          "gelMinUg": 20.0,
+          "loadVolUl": 20.0,
+          "loadedUg": 20.0
+        },
+        {
+          "name": "OTX-5",
+          "ugPerUl": 1.2477251333542516,
+          "gel": 2,
+          "volForTargetUl": 16.029171381868476,
+          "maxLoadableUg": 16.220426733605272,
+          "usedUg": 16.220426733605272,
+          "lysateUl": 13.000000000000002,
+          "waterUl": -1.7763568394002505e-15,
+          "totals": {
+            "lysateUl": 65.00000000000001,
+            "waterUl": -8.881784197001252e-15,
+            "ldsUl": 25.0,
+            "reducingAgentUl": 10.0,
+            "totalUl": 100.0
+          },
+          "gelMinUg": 7.31785378098525,
+          "loadVolUl": 9.023010184835908,
+          "loadedUg": 7.31785378098525
+        },
+        {
+          "name": "Dilute",
+          "ugPerUl": 0.5629118293065577,
+          "gel": 2,
+          "volForTargetUl": 35.529542920847284,
+          "maxLoadableUg": 7.31785378098525,
+          "usedUg": 7.31785378098525,
+          "lysateUl": 13.0,
+          "waterUl": 0.0,
+          "totals": {
+            "lysateUl": 65.0,
+            "waterUl": 0.0,
+            "ldsUl": 25.0,
+            "reducingAgentUl": 10.0,
+            "totalUl": 100.0
+          },
+          "gelMinUg": 7.31785378098525,
+          "loadVolUl": 20.0,
+          "loadedUg": 7.31785378098525
+        }
+      ]
+    }
+  }
+}

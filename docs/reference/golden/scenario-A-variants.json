@@ -1,0 +1,82 @@
+{
+  "_provenance": {
+    "source": "docs/reference/BSA_Standard_Curve_Calculator_v4.4.xlsx (read-only; formulas read from its XML with Python's zipfile/xml.etree)",
+    "expected_values": "The 'spec' values are copied from docs/specs/labtools-module-specs.md §3.5, which says they come from recalculating the workbook.",
+    "not_recalculated": "No new scenario was recalculated in the workbook: LibreOffice/Excel isn't available, and nothing was installed. The workbook as saved has no plate data (Setup!B26 = 0, status 'CHECK: no plate readings …'), so its cached values only confirm the default standards' display columns (Setup!D36:G46) and the empty-state outputs.",
+    "full_precision": "'full_precision' values are the spec §3.0/§3.1 formulas, checked cell by cell against the workbook's formulas, evaluated in IEEE double by T-protein. They agree with every spec value to within 1e-6 relative. They are a cross-check, not a workbook recalculation.",
+    "tolerance": "1e-6 relative for numbers (1e-9 absolute where the expected value is 0); strings exact.",
+    "author": "T-protein"
+  },
+  "scenario": "Variants of scenario A: spec §3.5 B11–B13, plus status-order checks",
+  "B11": {
+    "change": "label 'Ctrl' at H11 (no OD); label 'Mystery' at H12 with OD 0.300",
+    "expected": {
+      "readings": 34,
+      "labelledNoOd": 1,
+      "unknownLabels": 1,
+      "status": "CHECK: 1 labelled well(s) have no OD reading",
+      "H11": "No OD",
+      "H12": 0.8664889,
+      "H12_full_precision": 0.8664888609978034
+    },
+    "cells": {
+      "readings": "Setup!B26",
+      "labelledNoOd": "Setup!B28",
+      "unknownLabels": "Setup!B29",
+      "status": "Setup!B30",
+      "H11": "Results!L14",
+      "H12": "Results!M14"
+    }
+  },
+  "B12": {
+    "change": "clear the BSA volumes of S1–S10 (S0 keeps 0 µL)",
+    "expected": {
+      "standardsUsed": 1,
+      "curveOk": false,
+      "slope": null,
+      "intercept": null,
+      "r": null,
+      "r2": null,
+      "status": "CHECK: need at least 2 standards with a BSA volume and OD readings",
+      "Ctrl.flag": "No curve",
+      "E1": "No curve",
+      "toSampleConcentrations": []
+    },
+    "cells": {
+      "standardsUsed": "Setup!B27",
+      "curveOk": "'Standard Curve'!B13",
+      "slope": "'Standard Curve'!B7",
+      "status": "Setup!B30",
+      "Ctrl.flag": "Results!F20",
+      "E1": "Results!B11"
+    }
+  },
+  "B13": {
+    "change": "clear every OD (labels kept); also a fully blank plate with no samples",
+    "expected": {
+      "readings": 0,
+      "status": "CHECK: no plate readings – paste the 8 × 12 block",
+      "blankOd_blank_plate": 0,
+      "nEmpty_blank_plate": 0
+    },
+    "note": "The workbook's Setup!B30 adds \" at C6 on 'Plate 1 - Sheet1'\" to this text; spec and contract don't (docs/QUESTIONS.md Q14)."
+  },
+  "status_order": {
+    "Csrc null": "CHECK: enter the BSA source concentration",
+    "Csrc null and no ODs": "CHECK: no plate readings – paste the 8 × 12 block",
+    "only H12 'Mystery' (OD 0.300) added": "CHECK: 1 sample well(s) are not in the sample list",
+    "cell": "Setup!B30"
+  },
+  "Q7_handoff": {
+    "change": "add sample 'Ghost' (gel 3) with no wells",
+    "expected": {
+      "Ghost.flag": "No OD readings",
+      "toSampleConcentrations": [
+        "Ctrl",
+        "OTX-1",
+        "OTX-5",
+        "Dilute"
+      ]
+    }
+  }
+}

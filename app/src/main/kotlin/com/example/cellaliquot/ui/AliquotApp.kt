@@ -47,7 +47,12 @@ import com.example.cellaliquot.calc.protocolText
 /** Root composable: reads the ViewModel's single state and routes to a screen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AliquotApp(viewModel: AliquotViewModel) {
+fun AliquotApp(
+    viewModel: AliquotViewModel,
+    /** Stock concentration (cells/mL) and viability (fraction, if given) for the Seeding tool. */
+    onUseInSeeding: ((stockConc: Double, viability: Double?) -> Unit)? = null,
+    onSaveToLog: ((tool: String, inputsJson: String, protocolText: String) -> Unit)? = null
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val c = LocalSheet.current
     val context = LocalContext.current
@@ -100,7 +105,26 @@ fun AliquotApp(viewModel: AliquotViewModel) {
                     },
                     onShare = { share(context, text) },
                     onSavePreset = { askPresetName = true },
-                    showLabel = showLabel
+                    showLabel = showLabel,
+                    onUseInSeeding = onUseInSeeding?.let { cb -> { cb(r.input.stockConc, r.input.viability) } },
+                    onSaveToLog = onSaveToLog?.let { cb ->
+                        {
+                            cb(
+                                "Cell aliquot",
+                                com.example.labtools.data.logInputsJson(
+                                    "stockConcCellsPerMl" to r.input.stockConc,
+                                    "stockVolMl" to r.input.stockVolMl,
+                                    "targetConcCellsPerMl" to r.input.targetConc,
+                                    "aliquotVolMl" to r.input.aliquotVolMl,
+                                    "nRequested" to r.input.nRequested,
+                                    "overage" to r.input.overage,
+                                    "viability" to r.input.viability,
+                                    "spinLoss" to r.input.spinLoss
+                                ),
+                                text
+                            )
+                        }
+                    }
                 )
             } ?: LaunchedEffect(Unit) { viewModel.navigate(Screen.INPUT) }
 

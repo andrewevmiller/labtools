@@ -31,8 +31,19 @@ jobs:
       - name: Install Android SDK 36
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
+      - name: Check the user guide (links, screenshots, worked examples)
+        run: python3 scripts/check-guide.py
+
       - name: Test, lint and build
-        run: ./gradlew :calc:jvmTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+        # Every module's unit tests: the calc modules, core/ui, data, the four
+        # feature modules and the app. The guide's screenshot tests assert the
+        # numbers they show, so they run here too.
+        run: >-
+          ./gradlew jvmTest
+          :core:ui:testDebugUnitTest :data:testDebugUnitTest
+          :feature:cells:testDebugUnitTest :feature:compounds:testDebugUnitTest
+          :feature:protein:testDebugUnitTest :feature:western:testDebugUnitTest
+          :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Upload reports
         if: always()
