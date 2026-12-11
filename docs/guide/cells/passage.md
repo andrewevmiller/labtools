@@ -29,6 +29,8 @@ Inputs: mode "Ready at a given time", vessel T75 (75 cm²), doubling time 24 h, 
 
 The app shows 7.500 × 10⁵ cells. The target cell count is 6.00 × 10⁶ cells (80 % of 7.5 × 10⁶). The protocol reads: "Seed 7.500 × 10⁵ cells into a 75 cm² vessel. At 72 h the culture should reach 80 % confluence (6.00 × 10⁶ cells)."
 
+![Passage planner, backward mode: the cells to seed now to be 80 % confluent at 72 h](../img/cells/passage-backward-results.png)
+
 ## Inputs
 
 | Field | Unit | Notes (range, default, optional?) |
@@ -119,3 +121,9 @@ Equivalent split = current cells ÷ N0, shown as ≈1:X.
 - The model is exponential growth with one lag and one doubling time. It does not model the plateau, medium exhaustion or cell death. Above about 90 % confluence it overestimates, as the warning says.
 - Doubling time comes from your cell line or what you type. Check it for your line, since it changes with passage and conditions.
 - The app does not track passage numbers.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Passage planner in the dark theme](../img/cells/passage-dark.png)

@@ -93,8 +93,13 @@ def main() -> int:
             if not cells:
                 problems.append(f"{rel}: example {', '.join(ids)} has no results table")
             spec_text = normalise(" ".join(rows[i] for i in ids))
+            spec_numbers = set(re.findall(r"\d+(?:\.\d+)?(?:e-?\d+)?", spec_text))
             for cell in cells:
-                if normalise(cell) not in spec_text:
+                # Exact text, or failing that every number in the cell is in
+                # the row (the spec sometimes leaves units off: "lysate 10.000").
+                cell_numbers = re.findall(r"\d+(?:\.\d+)?(?:e-?\d+)?", normalise(cell))
+                if normalise(cell) not in spec_text and not (
+                        cell_numbers and all(n in spec_numbers for n in cell_numbers)):
                     problems.append(f"{rel}: example {', '.join(ids)}: \"{cell}\" is not in the spec row")
 
     for png in sorted((GUIDE / "img").rglob("*.png")):

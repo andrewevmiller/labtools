@@ -125,3 +125,9 @@ Solvents such as DMSO can harm cells even at small amounts, so the app adds up t
 ## Limits
 - The app assumes the volumes add: the diluent is the final volume minus the stock (or minus the intermediate transfer), with no volume change on mixing.
 - The max vehicle default is 0.1 %. Your Settings value applies.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Working dilution in the dark theme](../img/compounds/working-dilution-dark.png)

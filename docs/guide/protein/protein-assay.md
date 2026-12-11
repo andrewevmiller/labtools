@@ -38,6 +38,8 @@ Dilute, on the same plate. Its third well (G4) is excluded, so only two wells ar
 
 ## Setup
 
+![The Setup tab: settings, sample dilution, standards and samples](../img/protein/protein-setup.png)
+
 The Setup tab holds the settings, the standards, the sample dilution, and the sample list. The status banner at the top of every assay tab shows the current state (see [READY and CHECK](#ready-and-check)).
 
 ### Settings
@@ -82,6 +84,8 @@ Type each sample's name and, if you use gels, its gel number. You can have up to
 
 ## Plate
 
+![The Plate tab with the worked example's OD block pasted and labelled](../img/protein/protein-plate.png)
+
 The Plate tab shows the 8 × 12 plate, rows A to H and columns 1 to 12. On a narrow phone the grid is wider than the screen, so swipe sideways to reach columns 8 to 12.
 
 ### Pasting the OD block
@@ -119,6 +123,8 @@ Save the current labels, exclusions and empty wells as a named template with **S
 The legend under the grid shows what each colour means: standard, sample, excluded (struck through), and empty (blank).
 
 ## READY and CHECK
+
+![A CHECK status: a labelled well with no OD reading, and an unknown label](../img/protein/protein-check.png)
 
 The banner at the top of every assay tab shows one of these:
 
@@ -213,3 +219,9 @@ The curve is only used when it has at least two standards and a positive slope.
 - Only the paste input is available for readings. Type-in per-well entry and CSV file import are not in this version.
 - The app does not check that your standards are sensible (for example, a standard with a higher OD than the one above it). Look at the Curve tab.
 - Results depend on your Csrc, Vload and dilution settings. Check them before you send results to Loading.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![BSA protein assay in the dark theme](../img/protein/protein-dark.png)

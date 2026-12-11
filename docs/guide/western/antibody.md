@@ -118,3 +118,9 @@ When a result is shown, **Save to log** adds the inputs and the protocol text to
 - The app adds no extra volume for dead volume or pipetting loss. The amounts are exactly what the formulas give.
 - Blocking agents are milk or BSA in TBST only.
 - The spec test row for W8 says "1.00 g". The app shows "1.000 g". This page follows the app.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Antibody dilution in the dark theme](../img/western/antibody-dark.png)

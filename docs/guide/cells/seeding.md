@@ -31,6 +31,8 @@ Same idea in a 6-well plate: 6 wells, 2 × 10⁴ cells/cm², 2 mL per well, no o
 
 With 2 mL of stock you can seed one well, not six. The screen does not print the word "Insufficient". Instead it shows the insufficient table: cells per well, cells needed (1.14 × 10⁶), cells available (2.00 × 10⁵) and max wells (1). The protocol says there is not enough stock for the wells you entered.
 
+![Seeding with too little stock (the C3 example): cells needed, cells available and the maximum wells](../img/cells/seeding-insufficient.png)
+
 ## Inputs
 
 | Field | Unit | Notes (range, default, optional?) |
@@ -131,3 +133,9 @@ The concentrate method is used when CsEff is below seedConc. Spin down = totalCe
 - The sufficiency check runs only if you enter a stock volume.
 - The density warnings run only if you pick a cell line.
 - The app does not track passage numbers.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Seeding in the dark theme](../img/cells/seeding-dark.png)

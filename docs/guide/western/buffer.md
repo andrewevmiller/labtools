@@ -117,3 +117,9 @@ The recipe is not sent to other tools. You can save its protocol text to the exp
 - It assumes each solid dissolves fully and that the liquids mix without a change in volume.
 - The molecular weight is used as you enter it. Use the value for the form of the chemical you have, for example the hydrated or anhydrous form.
 - The library holds only the two recipes above. The app does not check them against your lab's protocol.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Buffer scaler in the dark theme](../img/western/buffer-dark.png)

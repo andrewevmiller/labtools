@@ -73,3 +73,9 @@ With the worked example, Td = 48 × 0.693 ÷ ln(4) = 24.0 h.
 - The formula assumes exponential growth between the two counts. Count during the log phase. A count taken in lag or at confluence gives a wrong number.
 - The app does not subtract a lag, so the result is the average over the whole interval.
 - The app does not check your counting method. A bad count gives a bad doubling time.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Doubling time in the dark theme](../img/cells/doubling-time-dark.png)

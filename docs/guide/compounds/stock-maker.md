@@ -94,3 +94,9 @@ Mass concentration, in mg/mL:
 - The app does not check the stock against the compound's max aqueous concentration. That check is in Working dilution.
 - The solubility check uses the max solubility stored in the library. If the compound has none, the app skips the check.
 - Purity is used as entered. The app does not correct for water or salt content.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Stock maker in the dark theme](../img/compounds/stock-maker-dark.png)

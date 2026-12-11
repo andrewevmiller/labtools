@@ -104,3 +104,9 @@ The split calculator does not send results to other tools. Copy the protocol car
 - The app does not check whether the suspension is evenly mixed. Mix well before you take the transfer.
 - The app does not track passage numbers.
 - Cell count mode assumes the count and the stock concentration are correct.
+
+## Dark theme
+
+The app follows the phone's light or dark setting.
+
+![Split in the dark theme](../img/cells/split-dark.png)
