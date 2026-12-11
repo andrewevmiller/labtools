@@ -144,3 +144,16 @@ No blocker was found.
 - **Test-first authorship:** git history cannot show which agent wrote each commit, because all commits share one identity. The ordering checked in 5d is consistent with the rule, but not proof of it.
 - **Bench checklist** (TEST_PLAN.md §6, step 7): a manual step, not verified here.
 - **Physical phone:** sideload steps in the README were not tried.
+
+## Lead response (2026-12-10)
+
+| Finding | Response |
+|---|---|
+| F1 | Downgraded to minor. The spec §3.5 values are the user's own recalculation of the workbook. The code matches them, and the Verifier's independent recomputation matches too. What isn't proven is agreement at full precision beyond the digits the spec shows. To close it: paste scenario A into the workbook in Excel and compare slope, intercept, R² and Ctrl µg/µL to 6 significant figures. That's optional and up to the user. |
+| F2 | Fixed: the lead added 7 tests in `VerificationGapTest.kt` under calc cells, compounds and western (C2 > C1, N < 1, N = 1 valid, target > stock, currentCells = 0 and > 0). All pass. |
+| F3 | Fixed: the unanswered duplicate Q33–Q35 rows were removed. |
+| F4 | Fixed: the `STATUS.md` header now shows current counts. |
+| F5 | Kept on purpose. The value prefills an editable text field, and rounding to 1e-6 % avoids showing "95.00000000000001". |
+| F6 | Accepted as minor: the handoff tests assert the key prefilled fields. |
+| F7 | Fixed: the plan marks the gel recipe as dropped (U3). |
+| F8–F10 | Information only, no action. |

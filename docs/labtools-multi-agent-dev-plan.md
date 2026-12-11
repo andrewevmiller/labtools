@@ -35,7 +35,7 @@ labtools/
 │  ├─ cells/                      # seeding, split, passage planner, doubling time
 │  ├─ compounds/                  # stock maker, C1V1, vehicle checks
 │  ├─ protein/                    # BSA standard curve + loading calculator
-│  └─ western/                    # gel recipe, antibody dilution, buffer scaler
+│  └─ western/                    # antibody dilution, buffer scaler (gel recipe dropped: precast gels, U3)
 ├─ data/                          # Room (libraries, runs, log), DataStore (settings)
 ├─ core/ui/                       # SciNumberField, QuantityField, ProtocolCard, WarningCard, theme
 ├─ feature/
@@ -231,5 +231,5 @@ The protein work is the longest chain (golden tests → implementation → the h
 |---|---|
 | Which plate/flask formats are used; their areas and working volumes | ship the spec's vessel table, editable |
 | Default max DMSO | 0.1% |
-| Hand-cast or precast gels | build 3.2, behind a "hand-cast gels" setting |
+| Hand-cast or precast gels | ~~build 3.2, behind a "hand-cast gels" setting~~ Answered: precast. §3.2 not built (U3) |
 | Plate reader and export format | clipboard paste + CSV import only |
