@@ -35,4 +35,4 @@ All 16 findings were acted on:
 - **R03:** the app is unchanged. "Reset to defaults" keeps favourites on purpose, and `privacy.md` now says so.
 - **R13:** `glossary.md` has a "Protein and western terms" section (BCA, Bradford, Csrc, DF, Vinit, Vsw, Vload, LDS, ladder, Mmax, Mused, TBST).
 - **R14:** Loading and Cell aliquot have no dark screenshot. Their pages say so and link to the protein assay's dark shot.
-- **R16:** spot-checked. The 90 % threshold is `NEAR_CONFLUENCE_FRACTION` in `calc/cells/.../Cells.kt:509`, and it matches the spec.
+- **R16:** spot-checked. The 90 % threshold is `NEAR_CONFLUENCE_LIMIT = 0.9` in `calc/cells/.../Cells.kt:510`, and it matches the spec.
