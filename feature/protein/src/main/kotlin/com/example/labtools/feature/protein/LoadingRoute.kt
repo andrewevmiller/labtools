@@ -57,7 +57,7 @@ fun LoadingRoute(
     val lf = state.loadingForm
     val plan = state.derived.loadingPlan
     val c = LocalSheet.current
-    ScreenColumn(modifier) {
+    ScreenColumn(modifier, seed = 83) {
         KickerRow("Loading")
         Text(
             "Heat at ${state.settings.heatBeforeLoading} before loading",

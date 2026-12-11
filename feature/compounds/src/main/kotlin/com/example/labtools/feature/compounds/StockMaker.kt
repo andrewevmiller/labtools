@@ -1,5 +1,6 @@
 package com.example.labtools.feature.compounds
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -306,6 +307,7 @@ private fun StockMakerContent(
                 Modifier.fillMaxWidth().testTag("saveToLog")
             )
         }
+        ScreenPlacemat(seed = 41)
     }
 }
 

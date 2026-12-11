@@ -1,5 +1,6 @@
 package com.example.labtools.feature.western
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -143,6 +144,7 @@ internal fun BufferContent(
             }
         }
         editor.message?.let { Text(it, style = SheetType.caption, color = c.ink, modifier = Modifier.testTag("message")) }
+        ScreenPlacemat(seed = 97)
     }
 }
 

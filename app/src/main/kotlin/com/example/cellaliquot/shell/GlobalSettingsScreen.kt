@@ -1,5 +1,6 @@
 package com.example.cellaliquot.shell
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -148,6 +149,7 @@ fun GlobalSettingsScreen(vm: GlobalSettingsViewModel, modifier: Modifier = Modif
                 Text("Settings saved.", style = SheetType.caption, color = c.ink, modifier = Modifier.testTag("settingsSaved"))
             }
         }
+        ScreenPlacemat(seed = 23)
     }
 }
 

@@ -102,7 +102,7 @@ fun ProteinAssayRoute(
 private fun SetupScreen(state: ProteinUiState, vm: ProteinViewModel) {
     val f = state.form
     val a = state.derived.assay
-    ScreenColumn {
+    ScreenColumn(seed = 61) {
         KickerRow("Settings")
         SheetFieldRow("Experiment name", f.experimentName, "experiment", KeyboardType.Text) { v ->
             vm.editForm { it.copy(experimentName = v) }
@@ -185,7 +185,7 @@ private fun PlateScreen(state: ProteinUiState, vm: ProteinViewModel) {
     val context = LocalContext.current
     val map = remember(state.plate) { state.plate.toPlateMap() }
     var templateName by rememberSaveable { mutableStateOf("") }
-    ScreenColumn {
+    ScreenColumn(seed = 67) {
         KickerRow("Plate")
         Text(
             "Labels: standards S0–S10 or sample names. Tap in Label mode to apply the brush label.",
@@ -230,7 +230,7 @@ private fun CurveScreen(state: ProteinUiState) {
     val used = a.standards.filter { it.used }
     val maxMass = used.maxOfOrNull { it.massUg ?: 0.0 } ?: 0.0
     val xMax = maxMass * 1.05
-    ScreenColumn {
+    ScreenColumn(seed = 71) {
         KickerRow("Curve")
         val slope = fit.slope
         val intercept = fit.intercept
@@ -268,7 +268,7 @@ private fun ResultsScreen(
     val a = state.derived.assay
     val settings = state.derived.assayInput.settings
     var runName by rememberSaveable { mutableStateOf("") }
-    ScreenColumn {
+    ScreenColumn(seed = 73) {
         KickerRow("Per-well concentration (µg/µL)")
         val header = listOf("") + PLATE_COLS.map { it.toString() }
         val rows = PLATE_ROWS.map { r ->
@@ -353,7 +353,7 @@ private fun MethodsScreen(state: ProteinUiState) {
     val fit = a.fit
     val s = a.samples.firstOrNull()
     val bsaStd = a.standards.firstOrNull { it.used }
-    ScreenColumn {
+    ScreenColumn(seed = 79) {
         KickerRow("Methods")
         Text(
             "Worked examples use the first sample in the list.",

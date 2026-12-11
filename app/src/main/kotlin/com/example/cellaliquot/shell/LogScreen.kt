@@ -1,5 +1,6 @@
 package com.example.cellaliquot.shell
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -128,6 +129,7 @@ private fun LogList(entries: List<LogEntryEntity>, vm: LogViewModel, modifier: M
                 }
             }
         }
+        ScreenPlacemat(seed = 29)
     }
 }
 
@@ -146,6 +148,7 @@ private fun LogDetail(entry: LogEntryEntity, vm: LogViewModel, modifier: Modifie
         Text("Protocol", style = SheetType.kicker, color = c.inkMuted)
         Text(entry.protocolText, style = SheetType.body, color = c.ink, modifier = Modifier.testTag("logProtocol"))
         OutlineButton("Delete entry", { confirm = true }, Modifier.fillMaxWidth().testTag("deleteLogEntry"))
+        ScreenPlacemat(seed = 31)
     }
     if (confirm) {
         AlertDialog(

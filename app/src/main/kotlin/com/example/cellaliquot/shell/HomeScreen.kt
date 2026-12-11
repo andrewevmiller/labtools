@@ -1,5 +1,6 @@
 package com.example.cellaliquot.shell
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,6 +67,7 @@ fun HomeScreen(
                 Section(group.title, tools, favourites, "tool_", onOpen, onToggleFavourite)
             }
         }
+        ScreenPlacemat(seed = 21)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.example.labtools.feature.protein
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.Canvas
@@ -48,17 +49,20 @@ import kotlin.math.max
 internal fun fmt(value: Double?, decimals: Int): String =
     if (value != null && value.isFinite()) fixed(value, decimals) else "–"
 
-/** A screen column with the sheet's padding and section gap, scrolling vertically. */
+/** A screen column with the sheet's padding and section gap, scrolling vertically, closed by a placemat. */
 @Composable
-internal fun ScreenColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun ScreenColumn(modifier: Modifier = Modifier, seed: Int, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ScreenPadding, vertical = ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(SectionGap),
-        content = content,
-    )
+    ) {
+        content()
+        // Each protein screen passes its own seed, so each has its own contours.
+        ScreenPlacemat(seed = seed)
+    }
 }
 
 /** The status banner: the exact [AssayStatus] text. CHECK states are filled. */

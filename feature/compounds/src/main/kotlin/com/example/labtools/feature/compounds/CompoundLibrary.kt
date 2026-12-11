@@ -1,5 +1,6 @@
 package com.example.labtools.feature.compounds
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -237,6 +238,7 @@ private fun CompoundListContent(compounds: List<CompoundEntity>, vm: CompoundLib
                 }
             }
         }
+        ScreenPlacemat(seed = 47)
     }
 }
 
@@ -296,6 +298,7 @@ private fun CompoundEditorContent(
         if (draft.id != null) {
             TextAction("Delete compound", { confirmDelete = true }, Modifier.testTag("delete"))
         }
+        ScreenPlacemat(seed = 53)
     }
     val id = draft.id
     if (confirmDelete && id != null) {

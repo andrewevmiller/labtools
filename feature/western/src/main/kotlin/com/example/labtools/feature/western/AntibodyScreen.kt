@@ -1,5 +1,6 @@
 package com.example.labtools.feature.western
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -117,6 +118,7 @@ internal fun AntibodyContent(
             style = SheetType.caption, color = c.inkMuted,
         )
         FieldErrorText(ev.errors[AntibodyField.FORM], "error_form")
+        ScreenPlacemat(seed = 89)
     }
 }
 

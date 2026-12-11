@@ -1,5 +1,6 @@
 package com.example.labtools.feature.cells
 
+import com.example.labtools.core.ui.ScreenPlacemat
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -182,6 +183,8 @@ internal fun CellsColumn(title: String, modifier: Modifier = Modifier, content: 
     ) {
         KickerRow(title)
         content()
+        // Each cells screen gets its own contours, seeded by its title.
+        ScreenPlacemat(seed = title.hashCode())
         Spacer(Modifier.height(SectionGap))
     }
 }
